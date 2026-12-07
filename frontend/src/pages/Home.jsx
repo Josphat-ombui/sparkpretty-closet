@@ -19,6 +19,7 @@ import toast from 'react-hot-toast';
 const fadeUp = { hidden: { opacity: 0, y: 30 }, visible: (i = 0) => ({ opacity: 1, y: 0, transition: { delay: i * 0.1, duration: 0.6 } }) };
 const fadeIn = { hidden: { opacity: 0 }, visible: (i = 0) => ({ opacity: 1, transition: { delay: i * 0.15, duration: 0.5 } }) };
 const scaleIn = { hidden: { opacity: 0, scale: 0.9 }, visible: (i = 0) => ({ opacity: 1, scale: 1, transition: { delay: i * 0.1, duration: 0.5 } }) };
+const slideUp = { hidden: { opacity: 0, y: 40 }, visible: { opacity: 1, y: 0, transition: { duration: 0.8 } } };
 
 const categories = [
   { name: 'Dresses', slug: 'dresses', color: '#FFB6C1', desc: 'Elegant for every occasion', image: '/images/dresses-3.jpeg' },
@@ -43,6 +44,13 @@ export default function Home() {
   const [activeTestimonial, setActiveTestimonial] = useState(0);
   const [wishlist, setWishlist] = useState([]);
   const [quickView, setQuickView] = useState(null);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [heroSlides, setHeroSlides] = useState([
+    {
+      image: get('home_hero_image', '/images/hero-1.jpeg'),
+      alt: 'Hero fashion collection',
+    },
+  ]);
   const { addItem } = useCart();
   const { user } = useAuth();
   const { get } = useContent();
@@ -59,8 +67,43 @@ export default function Home() {
       const list = res.data || [];
       const pick = (type) => list.find((b) => b.type === type && b.active) || null;
       setBanners({ hero: pick('hero'), promo: pick('promo'), story: pick('story') });
+
+      // Build hero slideshow from hero banners, fallback to single hero image
+      const heroBanners = list.filter((b) => b.type === 'hero' && b.active);
+      if (heroBanners.length > 0) {
+        setHeroSlides(
+          heroBanners.map((b) => ({
+            image: b.image || get('home_hero_image', '/images/hero-1.jpeg'),
+            alt: b.title || `Hero slide`,
+          }))
+        );
+      } else {
+        setHeroSlides([
+          {
+            image: get('home_hero_image', '/images/hero-1.jpeg'),
+            alt: 'Hero fashion collection',
+          },
+        ]);
+      }
     }).catch(() => {});
   }, []);
+
+  // Auto-play slideshow
+  useEffect(() => {
+    if (heroSlides.length <= 1) return;
+    const interval = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % heroSlides.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [heroSlides.length]);
+
+  const nextSlide = () => {
+    setActiveSlide((prev) => (prev + 1) % heroSlides.length);
+  };
+
+  const prevSlide = () => {
+    setActiveSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length);
+  };
 
   const heroBanner = banners.hero;
   const promoBanner = banners.promo;
@@ -109,69 +152,107 @@ export default function Home() {
       />
 
       {/* ============================================
-          1. HERO BANNER
+          1. HERO SLIDESHOW — full width images with message overlay
           ============================================ */}
-      <section className="gradient-hero relative overflow-hidden min-h-[85vh] flex items-center" aria-label="Welcome banner">
-        <div className="absolute inset-0 opacity-10" aria-hidden="true">
-          <div className="absolute top-20 left-10 w-72 h-72 bg-white rounded-full blur-3xl" />
-          <div className="absolute bottom-10 right-20 w-96 h-96 bg-accent rounded-full blur-3xl" />
-          <div className="absolute top-1/2 left-1/2 w-80 h-80 bg-white rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
-        </div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-32 relative z-10 w-full">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={0}>
-                <span className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-md text-white px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-[0.16em] mb-6 border border-white/20">
-                  <Sparkles size={13} /> {get('home_hero_badge', 'New Collection 2026')}
-                </span>
-              </motion.div>
-              <motion.h1
-                initial="hidden" animate="visible" variants={fadeUp} custom={1}
-                className="font-heading text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 leading-[1.08]"
-              >
-                {get('home_hero_heading', 'Wear Your Beautiful Sparkle')}
-              </motion.h1>
-              <motion.p
-                initial="hidden" animate="visible" variants={fadeUp} custom={2}
-                className="text-white/80 text-lg md:text-xl mb-10 max-w-lg leading-relaxed"
-              >
-                {get('home_hero_subheading', 'Curated fashion for the confident, sparkling woman. Discover pieces that celebrate your unique beauty and make you feel extraordinary.')}
-              </motion.p>
-              <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={3} className="flex flex-wrap gap-4">
-                <Link
-                  to={get('home_hero_cta_link', '/shop')}
-                  className="btn-white px-8 py-4 text-lg"
-                >
-                  {get('home_hero_cta', 'Shop New Arrivals')} <ArrowRight size={18} />
-                </Link>
-                <Link to="/about" className="border border-white/40 text-white px-8 py-4 rounded-lg font-semibold hover:bg-white/10 transition-all inline-flex items-center gap-2 text-lg">
-                  Our Story
-                </Link>
-              </motion.div>
-            </div>
-            <motion.div
-              initial={{ opacity: 0, x: 40 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.4, duration: 0.8 }}
-              className="hidden lg:block"
+      <section className="relative overflow-hidden min-h-[90vh] flex items-center justify-center" aria-label="Hero slideshow">
+        {/* Slideshow background images */}
+        <div className="absolute inset-0 w-full h-full">
+          {heroSlides.map((slide, i) => (
+            <div
+              key={i}
+              className={`absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out ${
+                activeSlide === i ? 'opacity-100 z-10' : 'opacity-0 z-0'
+              }`}
             >
-              <div className="relative">
-                <div className="aspect-[3/4] rounded-2xl border-4 border-white/30 overflow-hidden shadow-modal">
-                  <img src={get('home_hero_image', '/images/hero-1.jpeg')} alt="Curated women's fashion collection" className="w-full h-full object-cover" />
-                </div>
-                <div className="absolute -bottom-6 -left-6 bg-white rounded-xl p-4 shadow-modal flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                    <Zap size={20} className="text-secondary" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-sm">Free Shipping</p>
-                    <p className="text-text-light text-xs">On orders over KSh {get('free_shipping_threshold', '5,000')}</p>
-                  </div>
-                </div>
-              </div>
+              <img
+                src={slide.image}
+                alt={slide.alt || `Hero slide ${i + 1}`}
+                loading="lazy"
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  // Fall back to placeholder if image fails
+                }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+            </div>
+          ))}
+        </div>
+
+        {/* Overlay content — hero message on top of slideshow */}
+        <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full h-full flex items-center justify-center">
+          <div className="w-full max-w-3xl">
+            <motion.div initial="hidden" animate="visible" variants={slideUp} className="mb-6">
+              <span className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm text-white px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-[0.16em] border border-white/30">
+                <Sparkles size={13} /> {get('home_hero_badge', 'New Collection 2026')}
+              </span>
+            </motion.div>
+
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="font-heading text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 leading-[1.05] drop-shadow-lg"
+            >
+              {get('home_hero_heading', 'Wear Your Beautiful Sparkle')}
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+              className="text-white/90 text-lg md:text-xl mb-10 max-w-lg leading-relaxed drop-shadow-sm"
+            >
+              {get('home_hero_subheading', 'Curated fashion for the confident, sparkling woman. Discover pieces that celebrate your unique beauty and make you feel extraordinary.')}
+            </motion.p>
+
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }} className="flex flex-wrap gap-4">
+              <Link
+                to={get('home_hero_cta_link', '/shop')}
+                className="btn-white px-8 py-4 text-lg font-bold shadow-button"
+              >
+                {get('home_hero_cta', 'Shop New Arrivals')} <ArrowRight size={18} />
+              </Link>
+              <Link to="/about" className="border border-white/50 text-white px-8 py-4 rounded-lg font-semibold hover:bg-white/20 transition-all inline-flex items-center gap-2 text-lg drop-shadow-sm">
+                Our Story
+              </Link>
+            </motion.div>
+
+            {/* Slide navigation dots */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.8 }}
+              className="absolute bottom-10 left-1/2 -translate-x-1/2 flex gap-3"
+            >
+              {heroSlides.map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => setActiveSlide(i)}
+                  className={`w-3 h-3 rounded-full transition-all duration-300 ${
+                    activeSlide === i ? 'bg-white w-8' : 'bg-white/40 hover:bg-white/60'
+                  }`}
+                  aria-label={`Go to slide ${i + 1}`}
+                />
+              ))}
             </motion.div>
           </div>
         </div>
+
+        {/* Navigation arrows */}
+        <button
+          onClick={prevSlide}
+          className="absolute left-6 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center hover:bg-white/40 transition-all border border-white/30"
+          aria-label="Previous slide"
+        >
+          <ChevronLeft size={24} />
+        </button>
+        <button
+          onClick={nextSlide}
+          className="absolute right-6 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center hover:bg-white/40 transition-all border border-white/30"
+          aria-label="Next slide"
+        >
+          <ChevronRight size={24} />
+        </button>
       </section>
 
       {/* ============================================
