@@ -48,10 +48,10 @@ export default function QuickView({ product, onClose }) {
     if (!chosen) return null;
     const d = chosen.salePrice > 0 ? Math.round((1 - chosen.salePrice / chosen.price) * 100) : 0;
     if (d >= 10) return { text: `-${d}%`, tone: 'bg-error text-white' };
-    if (product.tags?.includes('new')) return { text: 'New', tone: 'bg-success text-white' };
-    if (product.tags?.includes('bestseller')) return { text: 'Best Seller', tone: 'bg-primary text-white' };
+    if (product?.tags?.includes('new')) return { text: 'New', tone: 'bg-success text-white' };
+    if (product?.tags?.includes('bestseller')) return { text: 'Best Seller', tone: 'bg-primary text-white' };
     return null;
-  }, [chosen, product.tags]);
+  }, [chosen, product?.tags]);
   const inStock = chosen?.stock > 0;
 
   if (!product) return null;
