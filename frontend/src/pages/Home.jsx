@@ -44,6 +44,9 @@ export default function Home() {
   const [activeTestimonial, setActiveTestimonial] = useState(0);
   const [wishlist, setWishlist] = useState([]);
   const [quickView, setQuickView] = useState(null);
+  const { addItem } = useCart();
+  const { user } = useAuth();
+  const { get } = useContent();
   const [activeSlide, setActiveSlide] = useState(0);
   const [heroSlides, setHeroSlides] = useState([
     {
@@ -51,9 +54,6 @@ export default function Home() {
       alt: 'Hero fashion collection',
     },
   ]);
-  const { addItem } = useCart();
-  const { user } = useAuth();
-  const { get } = useContent();
 
   const testimonials = safeJSON(get('home_testimonials', []), []);
   const galleryImages = safeJSON(get('home_gallery_images', []), []);
