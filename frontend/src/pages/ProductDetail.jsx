@@ -148,20 +148,27 @@ export default function ProductDetail() {
                 onMouseMove={handleMouseMove}
                 onClick={() => activeImage && openLightbox(safeIndex)}
               >
-                {activeImage ? (
+                {activeImage || fallbackImage ? (
                   <img
-                    src={activeImage}
+                    src={activeImage || fallbackImage}
                     alt={product.name}
                     loading="eager"
                     decoding="async"
                     className="stiletto-product-lightbox-media transition-transform duration-200"
                     style={zooming ? { transform: `scale(1.5)`, transformOrigin: `${zoomPos.x}% ${zoomPos.y}%` } : {}}
-                    onError={() => failImage(activeImage, allImages.indexOf(activeImage))}
+                    onError={() => {
+                      setSelectedImage(allImagesWithFallback.length - 1);
+                    }}
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-text-alpha font-heading text-xl px-8 text-center">
-                    {product.name}
-                  </div>
+                  <img
+                    src={fallbackImage}
+                    alt={product.name}
+                    loading="eager"
+                    decoding="async"
+                    className="stiletto-product-lightbox-media transition-transform duration-200"
+                    style={zooming ? { transform: `scale(1.5)`, transformOrigin: `${zoomPos.x}% ${zoomPos.y}%` } : {}}
+                  />
                 )}
                 {zooming && (
                   <div className="absolute inset-0 border-2 border-black/20 rounded-card pointer-events-none" />
