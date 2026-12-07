@@ -69,10 +69,10 @@ export default function ProductDetail() {
   if (!product) return <div className="section-padding text-center text-text-light">Product not found</div>;
 
   const variant = product.variants[selectedVariant];
-  const variantImages = (variant?.images || []).filter(Boolean);
-  const otherImages = [...new Set(product.variants.flatMap((v) => v.images).filter(Boolean))].filter((img) => !variantImages.includes(img));
+  const variantImages = (variant?.images || []).filter(Boolean).filter((img) => !img.startsWith('/'));
+  const otherImages = [...new Set(product.variants.flatMap((v) => v.images || []).filter(Boolean).filter((img) => !img.startsWith('/')))].filter((img) => !variantImages.includes(img));
   const allImages = [...new Set([...variantImages, ...otherImages])];
-  const fallbackImage = 'https://placehold.co/600x800/000000/FFFFFF?text=' + encodeURIComponent(product.name);
+  const fallbackImage = `https://placehold.co/600x800/${(variant?.colorHex || 'F8BBD0').replace('#', '')}/FFFFFF?text=${encodeURIComponent(product.name)}`;
   const allImagesWithFallback = allImages.length ? [...new Set([...allImages, fallbackImage])] : [fallbackImage];
   const uniqueColors = [...new Set(product.variants.map((v) => v.color))];
   const sizesForColor = product.variants.filter((v) => v.color === variant.color);
