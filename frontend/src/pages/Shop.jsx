@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   SlidersHorizontal, X, ChevronDown, ChevronRight, Search,
   ShoppingBag, Heart, Star, Eye, Shield,
