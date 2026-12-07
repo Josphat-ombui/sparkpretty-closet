@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { LogIn } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -10,9 +10,10 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const { login, user } = useAuth();
   const { fetchCart } = useCart();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -20,8 +21,16 @@ export default function Login() {
     try {
       await login(email, password);
       fetchCart();
-      toast.success('Welcome back!');
-      navigate('/');
+      toast.success(`Welcome back, ${user?.name || ''}!`);
+      // Role-based redirect: admins to dashboard, editors to content manager, others to home
+      const from = location.state?.from?.pathname || '';
+      if (user?.role === 'admin') {
+        navigate(from || '/admin');
+      } else if (user?.role === 'editor') {
+        navigate(from || '/admin/content');
+      } else {
+        navigate(from || '/');
+      }
     } catch (err) { toast.error(err.message); }
     setLoading(false);
   };

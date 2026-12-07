@@ -107,8 +107,8 @@ export default function Header() {
           <div className="flex items-center justify-between h-[72px] md:h-20">
             <div className="flex items-center gap-3">
               <button
-                className="md:hidden p-2 -ml-2 text-text hover:text-secondary transition-colors"
-                onClick={() => setMobileOpen(!mobileOpen)}
+                className="md:hidden p-2 -ml-2 text-text hover:text-secondary transition-colors z-20 relative"
+                onClick={(e) => { e.stopPropagation(); setMobileOpen(!mobileOpen); }}
                 aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
                 aria-expanded={mobileOpen}
               >
@@ -263,6 +263,7 @@ export default function Header() {
                 <div key={link.to}>
                   <Link
                     to={link.to}
+                    onClick={() => setMobileOpen(false)}
                     className={`flex items-center justify-between py-3 border-b border-border/60 text-[15px] font-medium ${
                       isActive(link.to) ? 'text-secondary' : 'text-text'
                     }`}
