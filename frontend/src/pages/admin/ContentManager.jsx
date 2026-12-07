@@ -10,6 +10,12 @@ import { api } from '../../lib/api';
 import { Card, PageHeader, Modal, EmptyState, StatusPill } from '../../components/admin/ui.jsx';
 import ImageUpload from '../../components/admin/ImageUpload';
 
+const NavigationIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M3 12l2-2m0 0l2-2m0 0l2-2m0 0l2-2m0 0l2-2M21 12l-2 2m0 0l-2 2m0 0l-2 2m0 0l-2 2m0 0l-2 2M3 5h18M3 19h18" />
+  </svg>
+);
+
 const SECTION_META = {
   general: { label: 'General / Site Info', icon: Globe },
   header: { label: 'Header & Navigation', icon: NavigationIcon },
@@ -36,12 +42,6 @@ const SECTION_META = {
   business: { label: 'Business Documents', icon: FileText },
   seo: { label: 'SEO Defaults', icon: Globe },
 };
-
-const NavigationIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M3 12l2-2m0 0l2-2m0 0l2-2m0 0l2-2m0 0l2-2M21 12l-2 2m0 0l-2 2m0 0l-2 2m0 0l-2 2m0 0l-2 2M3 5h18M3 19h18" />
-  </svg>
-);
 
 const TYPE_ICONS = {
   text: <Type size={13} className="text-text-muted" />,
