@@ -1,10 +1,10 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   SlidersHorizontal, X, ChevronDown, ChevronRight, Search,
-  ShoppingBag, Heart, Star, Eye, Shield,
-  Truck, RotateCcw, Sparkles, Zap, Package,
+  ShoppingBag, Heart, Star, Eye, Shield, Truck, RotateCcw, Sparkles, Zap,
+  Package, Plus, Minus, Check, Clock,
 } from 'lucide-react';
 import { api, formatPrice } from '../lib/api';
 import { useCart } from '../context/CartContext';
@@ -15,17 +15,7 @@ import QuickView from '../components/QuickView';
 import toast from 'react-hot-toast';
 
 const fadeUp = { hidden: { opacity: 0, y: 20 }, visible: (i = 0) => ({ opacity: 1, y: 0, transition: { delay: i * 0.05, duration: 0.4 } }) };
-
-const colorSwatches = [
-  { name: 'Black', hex: '#000000' },
-  { name: 'White', hex: '#FFFFFF', border: true },
-  { name: 'Rose Pink', hex: '#FFB6C1' },
-  { name: 'Navy', hex: '#1A237E' },
-  { name: 'Beige', hex: '#F5F5DC' },
-  { name: 'Red', hex: '#EF4444' },
-  { name: 'Blue', hex: '#1565C0' },
-  { name: 'Green', hex: '#10B981' },
-];
+const scaleIn = { hidden: { opacity: 0, scale: 0.9 }, visible: { opacity: 1, scale: 1 } };
 
 const materials = [
   { name: 'Cotton', slug: 'cotton' },
@@ -77,9 +67,9 @@ export default function Shop() {
   const [wishlist, setWishlist] = useState([]);
   const [searchSuggestions, setSearchSuggestions] = useState([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const [selectedColor, setSelectedColor] = useState('');
-  const [selectedPriceRange, setSelectedPriceRange] = useState(null);
-  const { addItem } = useCart();
+
+  // Per-product variant selection state (keyed by product._id)
+  const [selectedVariant, setSelectedVariant] = useState({}); // productId -> { color, size, variantIndex }
 
   const category = searchParams.get('category') || '';
   const size = searchParams.get('size') || '';
@@ -94,7 +84,9 @@ export default function Shop() {
   const [sliderMin, setSliderMin] = useState(minPrice ? Number(minPrice) : 0);
   const [sliderMax, setSliderMax] = useState(maxPrice ? Number(maxPrice) : 8000);
 
-  useEffect(() => { api.get('/products/categories').then((r) => setCategories(r.data)); }, []);
+  useEffect(() => {
+    api.get('/products/categories').then((r) => setCategories(r.data));
+  }, []);
 
   useEffect(() => {
     setLoading(true);
@@ -109,7 +101,7 @@ export default function Shop() {
     if (maxPrice) params.set('maxPrice', maxPrice);
     params.set('page', page);
     params.set('limit', '12');
-    api.get(`/products?${params}`).then((r) => {
+    api.get(`/products?${params.toString()}`).then((r) => {
       setProducts(r.data.products);
       setTotal(r.data.total);
       setPages(r.data.pages);
@@ -129,8 +121,6 @@ export default function Shop() {
 
   const clearAllFilters = () => {
     setSearchParams({});
-    setSelectedColor('');
-    setSelectedPriceRange(null);
     setSliderMin(0);
     setSliderMax(8000);
   };
@@ -155,18 +145,47 @@ export default function Shop() {
 
   const openQuickView = (product) => setQuickView(product);
 
+  // Get selected variant for a product
+  const getSelectedVariant = (product) => {
+    const saved = selectedVariant[product._id];
+    if (saved) return saved;
+    // Default: first variant
+    const v = product.variants?.[0];
+    return v ? { color: v.color, size: v.size, variantIndex: 0 } : null;
+  };
+
+  const getVariantBySelection = (product, color, size) => {
+    return product.variants.find((v) => v.color === color && v.size === size) || product.variants?.[0];
+  };
+
   const getBadge = (product) => {
     const v = product.variants?.[0] || {};
     const discount = v.salePrice ? Math.round(((v.price - v.salePrice) / v.price) * 100) : 0;
     if (discount >= 20) return { text: `-${discount}%`, style: 'bg-error text-white' };
     if (v.salePrice) return { text: 'Sale', style: 'bg-error text-white' };
     if (product.tags?.includes('new')) return { text: 'New', style: 'bg-success text-white' };
-    if (product.tags?.includes('bestseller')) return { text: 'Best Seller', style: 'bg-secondary text-white' };
+    if (product.tags?.includes('bestseller')) return { text: 'Best Seller', style: 'bg-primary text-white' };
     if (v.stock > 0 && v.stock <= 5) return { text: `Only ${v.stock} left`, style: 'bg-warning text-white' };
     return null;
   };
 
   const activeFiltersCount = [category, size, search, color, material, minPrice || maxPrice].filter(Boolean).length;
+
+  const addToCartFromCard = async (product, variantIndex) => {
+    const productVariants = product.variants;
+    if (!productVariants || variantIndex >= productVariants.length) return;
+    const variant = productVariants[variantIndex];
+    if (variant.stock < 1) {
+      toast.error('Out of stock');
+      return;
+    }
+    try {
+      const res = await api.post('/cart/add', { productId: product._id, variantIndex, quantity: 1 });
+      toast.success(`${product.name} added to bag!`);
+    } catch (err) {
+      toast.error(err.message || 'Could not add to bag');
+    }
+  };
 
   return (
     <div>
@@ -321,9 +340,7 @@ export default function Shop() {
                   >
                     <SlidersHorizontal size={14} /> Filters
                     {activeFiltersCount > 0 && (
-                      <span className="bg-white text-black text-[10px] w-4 h-4 rounded-full flex items-center justify-center ml-1">
-                        {activeFiltersCount}
-                      </span>
+                      <span className="bg-white text-black text-[10px] w-4 h-4 rounded-full flex items-center justify-center ml-1">{activeFiltersCount}</span>
                     )}
                   </button>
                   <div className="relative flex-1">
@@ -397,7 +414,16 @@ export default function Shop() {
                 <div>
                   <h3 className="font-semibold text-sm mb-4 text-text-alpha uppercase tracking-wider">Color</h3>
                   <div className="flex flex-wrap gap-2">
-                    {colorSwatches.map((c) => (
+                    {[
+                      { name: 'Black', hex: '#000000' },
+                      { name: 'White', hex: '#FFFFFF' },
+                      { name: 'Rose Pink', hex: '#FFB6C1' },
+                      { name: 'Navy', hex: '#1A237E' },
+                      { name: 'Beige', hex: '#F5F5DC' },
+                      { name: 'Red', hex: '#EF4444' },
+                      { name: 'Blue', hex: '#1565C0' },
+                      { name: 'Green', hex: '#10B981' },
+                    ].map((c) => (
                       <button
                         key={c.name}
                         onClick={() => updateParam('color', color === c.name ? '' : c.name)}
@@ -431,7 +457,6 @@ export default function Shop() {
                 {/* Price Range */}
                 <div>
                   <h3 className="font-semibold text-sm mb-4 text-text-alpha uppercase tracking-wider">Price Range</h3>
-                  {/* Slider */}
                   <div className="px-1 mb-3">
                     <div className="flex justify-between text-xs text-text-alpha mb-2">
                       <span>{formatPrice(sliderMin)}</span>
@@ -543,11 +568,15 @@ export default function Shop() {
                   <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5">
                     {products.map((product, i) => {
                       const variant = product.variants?.[0] || {};
-                      const price = variant.price || 0;
-                      const salePrice = variant.salePrice;
-                      const inStock = variant.stock > 0;
+                      const sel = getSelectedVariant(product);
+                      const chosen = sel ? getVariantBySelection(product, sel.color, sel.size) : variant;
+                      const price = chosen?.price || 0;
+                      const salePrice = chosen?.salePrice;
+                      const inStock = chosen?.stock > 0;
                       const badge = getBadge(product);
                       const isWished = wishlist.includes(product._id);
+                      const productColors = [...new Set(product.variants.map((v) => v.color))];
+                      const productSizes = [...new Set(product.variants.map((v) => v.size))];
 
                       return (
                         <motion.div
@@ -555,56 +584,38 @@ export default function Shop() {
                           initial={{ opacity: 0, y: 20 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: i * 0.03 }}
-                          className="stiletto-product-card"
+                          className="stiletto-product-card relative group"
                         >
                           <Link to={`/product/${product.slug}`} className="block">
-                            <div className="stiletto-product-media">
+                            <div className="stiletto-product-media relative aspect-[3/4] overflow-hidden">
                               <ProductImg
                                 product={product}
-                                variant={variant}
+                                variant={chosen}
                                 eager
                                 className="absolute inset-0 w-full h-full text-sm"
                                 imgClassName="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                               />
-                              {/* Second image hover effect — only render if a valid second image exists */}
-                              {(() => {
-                                const secondImg =
-                                  product.variants?.[1]?.images?.[0] ||
-                                  product.variants?.[0]?.images?.[1] ||
-                                  variant.images?.[1];
-                                if (!secondImg || secondImg.startsWith('/')) return null;
-                                return (
-                                  <img
-                                    src={secondImg}
-                                    alt=""
-                                    loading="lazy"
-                                    decoding="async"
-                                    className="stiletto-product-image-two"
-                                    onError={() => {}}
-                                  />
-                                );
-                              })()}
+                              <img
+                                src={product.variants?.[1]?.images?.[0] || product.variants?.[0]?.images?.[1] || variant.images?.[1] || ''}
+                                alt=""
+                                loading="lazy"
+                                decoding="async"
+                                className="stiletto-product-image-two"
+                                onError={() => {}}
+                              />
                               {badge && (
                                 <span className={`stiletto-badge ${badge.style === 'bg-error text-white' ? 'stiletto-badge-sale' : badge.style === 'bg-success text-white' ? 'stiletto-badge-new' : badge.style === 'bg-secondary text-white' ? 'stiletto-badge-sold' : 'stiletto-badge'} z-20`}>
                                   {badge.text}
                                 </span>
                               )}
-                              {/* Wishlist */}
-                              <button
-                                onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleWishlist(product._id); }}
-                                className="absolute top-3 right-3 w-9 h-9 bg-white/80 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 z-20"
-                                aria-label={isWished ? 'Remove from wishlist' : 'Add to wishlist'}
-                              >
-                                <Heart size={14} className={isWished ? 'text-[#c51c26] fill-[#c51c26]' : 'text-text-alpha'} />
-                              </button>
                               {/* Quick View */}
                               <button
                                 onClick={(e) => { e.preventDefault(); e.stopPropagation(); openQuickView(product); }}
-                                className="stiletto-quick-view"
+                                className="absolute bottom-3 left-3 right-3 flex gap-2 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300 z-20"
                               >
-                                Quick View
+                                <Eye size={14} className="text-black" /> Quick View
                               </button>
-                              {/* Add to bag hover */}
+                              {/* Add to Bag hover */}
                               {!inStock ? (
                                 <button
                                   disabled
@@ -616,8 +627,8 @@ export default function Shop() {
                                 <button
                                   onClick={(e) => {
                                     e.preventDefault(); e.stopPropagation();
-                                    addItem(product._id, 0);
-                                    toast.success(`${product.name} added!`);
+                                    const vIdx = product.variants.findIndex((v) => v.color === chosen.color && v.size === chosen.size);
+                                    addToCartFromCard(product, vIdx);
                                   }}
                                   className="absolute bottom-3 left-3 right-3 flex gap-2 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300 z-20"
                                   aria-label="Add to bag"
@@ -625,9 +636,33 @@ export default function Shop() {
                                   <ShoppingBag size={14} className="text-black" />
                                 </button>
                               )}
+                              {/* Wishlist */}
+                              <button
+                                onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleWishlist(product._id); }}
+                                className="absolute top-3 right-3 w-9 h-9 bg-white/80 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 z-20"
+                                aria-label={isWished ? 'Remove from wishlist' : 'Add to wishlist'}
+                              >
+                                <Heart size={14} className={isWished ? 'text-[#c51c26] fill-[#c51c26]' : 'text-text-alpha'} />
+                              </button>
                             </div>
                           </Link>
-                          <div className="stiletto-product-meta">
+
+                          {/* Variant Selector Overlay (color + size) */}
+                          {product.variants.length > 1 && (
+                            <div className="absolute top-3 left-3 right-3 z-10 bg-white/90 backdrop-blur-md p-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-wrap gap-2">
+                              {productColors.map((c) => (
+                                <button
+                                  key={c}
+                                  onClick={() => setSelectedVariant((prev) => ({ ...prev, [product._id]: { ...prev[product._id], color: c } }))}
+                                  className={`w-7 h-7 rounded-full border-2 transition-all ${sel?.color === c ? 'border-black ring-2 ring-black/25 scale-110' : 'border-white hover:border-black/30'}`}
+                                  style={{ backgroundColor: product.variants.find((v) => v.color === c)?.colorHex || '#ccc' }}
+                                  title={c}
+                                />
+                              ))}
+                            </div>
+                          )}
+
+                          <div className="stiletto-product-meta pt-4">
                             {product.category && (
                               <p className="stiletto-product-vendor">{product.category.name}</p>
                             )}
@@ -649,6 +684,27 @@ export default function Shop() {
                             <div className="flex justify-center gap-2 mt-2">
                               <span className="stiletto-product-price">{formatPrice(salePrice || price)}</span>
                               {salePrice && <span className="text-text-alpha text-sm line-through">{formatPrice(price)}</span>}
+                            </div>
+                            {/* Stock / Variant selector for quick add */}
+                            <div className="mt-3 flex items-center justify-center gap-2">
+                              {!inStock ? (
+                                <span className="text-xs text-error font-medium">Out of stock</span>
+                              ) : (
+                                <>
+                                  <button
+                                    onClick={() => {
+                                      const vIdx = product.variants.findIndex((v) => v.color === chosen.color && v.size === chosen.size);
+                                      addToCartFromCard(product, vIdx);
+                                    }}
+                                    className="px-3 py-1.5 bg-primary text-white rounded-lg text-xs font-sm font-semibold hover:bg-primary-dark transition-colors flex items-center gap-1"
+                                  >
+                                    <ShoppingBag size={12} className="mr-1" /> Add
+                                  </button>
+                                  <Link to={`/product/${product.slug}`} className="text-xs text-primary-dark font-medium hover:underline">
+                                    View details
+                                  </Link>
+                                </>
+                              )}
                             </div>
                           </div>
                         </motion.div>
