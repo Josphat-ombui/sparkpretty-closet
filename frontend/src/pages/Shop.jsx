@@ -566,14 +566,24 @@ export default function Shop() {
                                 className="absolute inset-0 w-full h-full text-sm"
                                 imgClassName="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                               />
-                              <img
-                                src={product.variants?.[1]?.images?.[0] || product.variants?.[0]?.images?.[1] || variant.images?.[1] || ''}
-                                alt=""
-                                loading="lazy"
-                                decoding="async"
-                                className="stiletto-product-image-two"
-                                onError={() => {}}
-                              />
+                              {/* Second image hover effect — only render if a valid second image exists */}
+                              {(() => {
+                                const secondImg =
+                                  product.variants?.[1]?.images?.[0] ||
+                                  product.variants?.[0]?.images?.[1] ||
+                                  variant.images?.[1];
+                                if (!secondImg || secondImg.startsWith('/')) return null;
+                                return (
+                                  <img
+                                    src={secondImg}
+                                    alt=""
+                                    loading="lazy"
+                                    decoding="async"
+                                    className="stiletto-product-image-two"
+                                    onError={() => {}}
+                                  />
+                                );
+                              })()}
                               {badge && (
                                 <span className={`stiletto-badge ${badge.style === 'bg-error text-white' ? 'stiletto-badge-sale' : badge.style === 'bg-success text-white' ? 'stiletto-badge-new' : badge.style === 'bg-secondary text-white' ? 'stiletto-badge-sold' : 'stiletto-badge'} z-20`}>
                                   {badge.text}
