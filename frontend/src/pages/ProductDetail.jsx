@@ -83,8 +83,8 @@ export default function ProductDetail() {
 
   const failImage = (src, idx) => {
     setFailedImages((prev) => [...prev, src]);
-    const next = visibleImages.find((img) => img !== src && allImages.indexOf(img) > idx);
-    setSelectedImage(next ? allImages.indexOf(next) : 0);
+    const next = visibleImages.find((img) => img !== src && allImagesWithFallback.indexOf(img) > idx);
+    setSelectedImage(next ? allImagesWithFallback.indexOf(next) : 0);
   };
 
   const openLightbox = (idx) => {
@@ -190,10 +190,10 @@ export default function ProductDetail() {
               {/* Thumbnails */}
               {visibleImages.length > 1 && (
                 <div className="flex gap-2 mt-3 overflow-x-auto pb-1">
-                  {allImages.map((img, i) => (
+                  {allImagesWithFallback.map((img, i) => (
                     <button
-                      key={i}
-                      onClick={() => setSelectedImage(i)}
+                      key={`${img}-${i}`}
+                      onClick={() => { setSelectedImage(i); setFailedImages(prev => prev.filter(f => f !== img)); }}
                       className={`flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all ${
                         selectedImage === i ? 'border-black' : 'border-white hover:border-black/30'
                       } ${failedImages.includes(img) ? 'hidden' : ''}`}
@@ -204,7 +204,7 @@ export default function ProductDetail() {
                         loading="lazy"
                         decoding="async"
                         className="w-full h-full object-cover"
-                        onError={() => failImage(img, i)}
+                        onError={(e) => { failImage(img, i); e.currentTarget.src = fallbackImage; }}
                       />
                     </button>
                   ))}
@@ -215,13 +215,13 @@ export default function ProductDetail() {
               {visibleImages.length > 1 && (
                 <div className="flex gap-2 mt-3">
                   <button
-                    onClick={() => setSelectedImage((prev) => (prev === 0 ? allImages.length - 1 : prev - 1))}
+                    onClick={() => setSelectedImage((prev) => (prev === 0 ? allImagesWithFallback.length - 1 : prev - 1))}
                     className="p-2 rounded-lg border border-white hover:bg-[#f5f5f5] transition-all"
                   >
                     <ChevronLeft size={16} />
                   </button>
                   <button
-                    onClick={() => setSelectedImage((prev) => (prev === allImages.length - 1 ? 0 : prev + 1))}
+                    onClick={() => setSelectedImage((prev) => (prev === allImagesWithFallback.length - 1 ? 0 : prev + 1))}
                     className="p-2 rounded-lg border border-white hover:bg-[#f5f5f5] transition-all"
                   >
                     <ChevronRight size={16} />
