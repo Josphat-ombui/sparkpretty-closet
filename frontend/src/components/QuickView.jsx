@@ -22,8 +22,18 @@ export default function QuickView({ product, onClose }) {
     [variants, color]
   );
   const [size, setSize] = useState('');
-  const [activeImage, setActiveImage] = useState(product?.coverImage || '');
+  const [activeImage, setActiveImage] = useState('');
   const [loaded, setLoaded] = useState(false);
+
+  // Build a list of absolute (external) image URLs only — filter out relative /images/... paths
+  const allExternalImages = useMemo(() => {
+    const pool = variants.flatMap((v) => v.images || []).filter(Boolean);
+    return [...new Set(pool.filter((img) => !img.startsWith('/')))];
+  }, [variants]);
+
+  // Fallback based on chosen variant color
+  const chosenVariantForFallback = variants.find((v) => v.color === color) || variants[0];
+  const fallbackSrc = `https://placehold.co/600x800/${(chosenVariantForFallback?.colorHex || 'F8BBD0').replace('#', '')}/FFFFFF?text=${encodeURIComponent(product?.name || 'Product')}`;
 
   useEffect(() => {
     if (!product || !color) return;
@@ -32,10 +42,15 @@ export default function QuickView({ product, onClose }) {
 
   useEffect(() => {
     setColor(colors[0]?.color || '');
-    setActiveImage(product?.coverImage || variants.flatMap((v) => v.images || [])[0] || '');
+    // Prefer an external image from the chosen variant, then any external image, then fallback
+    const chosen = variants.find((v) => v.color === color) || variants[0];
+    const chosenExtImgs = (chosen?.images || []).filter(Boolean).filter((img) => !img.startsWith('/'));
+    const firstExternal = chosenExtImgs[0] || allExternalImages[0] || fallbackSrc;
+    setActiveImage(firstExternal);
+    setLoaded(false);
     setQty(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [product?._id]);
+  }, [product?._id, color, allExternalImages, fallbackSrc]);
 
   const chosen = useMemo(
     () => variants.find((v) => v.color === color && v.size === size) || variants.find((v) => v.color === color) || variants[0],
@@ -43,7 +58,12 @@ export default function QuickView({ product, onClose }) {
   );
   const variantIndex = variants.indexOf(chosen);
 
-  const images = useMemo(() => [...new Set(variants.flatMap((v) => v.images || []))], [variants]);
+  // Only external (non-relative) images for thumbnails
+  const images = useMemo(() => {
+    const pool = variants.flatMap((v) => v.images || []).filter(Boolean).filter((img) => !img.startsWith('/'));
+    return [...new Set(pool)];
+  }, [variants]);
+
   const badge = useMemo(() => {
     if (!chosen) return null;
     const d = chosen.salePrice > 0 ? Math.round((1 - chosen.salePrice / chosen.price) * 100) : 0;
@@ -56,7 +76,8 @@ export default function QuickView({ product, onClose }) {
 
   if (!product) return null;
 
-  const showImage = activeImage || chosen?.images?.[0] || images[0] || placeholder;
+  // Always have a valid image to show
+  const showImage = activeImage || fallbackSrc;
 
   const addToBag = async () => {
     if (!inStock) return toast.error('This variant is out of stock');
@@ -86,6 +107,10 @@ export default function QuickView({ product, onClose }) {
                 alt={product.name}
                 className={`w-full h-full object-cover transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'}`}
                 onLoad={() => setLoaded(true)}
+                onError={() => {
+                  // If the active image fails, fall back to placeholder
+                  setActiveImage(fallbackSrc);
+                }}
                 loading="eager"
               />
             </div>
@@ -96,13 +121,21 @@ export default function QuickView({ product, onClose }) {
               {images.length > 0 ? images.map((img, i) => (
                 <button
                   key={`${img}-${i}`}
-                  onClick={() => setActiveImage(img)}
+                  onClick={() => { setActiveImage(img); setLoaded(false); }}
                   className={`w-14 h-16 rounded-lg overflow-hidden border-2 shrink-0 transition-colors ${showImage === img ? 'border-primary' : 'border-transparent opacity-70 hover:opacity-100'}`}
                   aria-label={`View image ${i + 1}`}
                 >
                   <img src={img} alt="" className="w-full h-full object-cover" loading="lazy" onError={(e) => { e.currentTarget.src = placeholder; }} />
                 </button>
-              )) : null}
+              )) : (
+                // Show a single fallback thumbnail when no external images exist
+                <button
+                  onClick={() => { setActiveImage(fallbackSrc); setLoaded(false); }}
+                  className="w-14 h-16 rounded-lg overflow-hidden border-2 shrink-0 transition-colors border-primary opacity-100"
+                >
+                  <img src={fallbackSrc} alt="" className="w-full h-full object-cover" onError={(e) => { e.currentTarget.src = placeholder; }} />
+                </button>
+              )}
             </div>
           </div>
 
