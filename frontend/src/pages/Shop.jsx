@@ -233,36 +233,36 @@ export default function Shop() {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
             <div>
-              <nav className="flex items-center gap-2 text-sm text-text-light mb-2" aria-label="Breadcrumb">
-                <Link to="/" className="hover:text-primary-dark">Home</Link>
+              <nav className="flex items-center gap-2 text-xs text-text-alpha uppercase tracking-wider mb-2" aria-label="Breadcrumb">
+                <Link to="/" className="hover:text-black hover:underline">Home</Link>
                 <ChevronRight size={12} />
-                <span className="text-text font-medium">{category ? categories.find((c) => c.slug === category)?.name : 'All Products'}</span>
+                <span className="text-black">{category ? categories.find((c) => c.slug === category)?.name : 'All Products'}</span>
               </nav>
-              <h1 className="font-heading text-3xl md:text-4xl font-bold">
+              <h1 className="stiletto-heading text-3xl md:text-4xl font-normal leading-tight">
                 {category ? categories.find((c) => c.slug === category)?.name || 'Shop' : 'All Products'}
               </h1>
-              <p className="text-text-light mt-1">{total} products found</p>
+              <p className="text-text-alpha mt-1 text-sm">{total} products found</p>
             </div>
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setFiltersOpen(!filtersOpen)}
-                className="md:hidden btn-outline text-sm py-2 px-4 flex items-center gap-2"
+                className="md:hidden stiletto-btn-outline text-sm py-2 px-4 flex items-center gap-2"
               >
                 <SlidersHorizontal size={16} /> Filters
                 {activeFiltersCount > 0 && (
-                  <span className="bg-secondary text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">{activeFiltersCount}</span>
+                  <span className="bg-black text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center">{activeFiltersCount}</span>
                 )}
               </button>
               <div className="relative">
                 <select
                   value={sort}
                   onChange={(e) => updateParam('sort', e.target.value)}
-                  className="appearance-none bg-white border border-border rounded-lg px-4 py-2.5 pr-10 text-sm focus:ring-2 focus:ring-primary focus:outline-none cursor-pointer"
+                  className="stiletto-sort-select w-full pr-10"
                   aria-label="Sort products"
                 >
                   {sortOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
-                <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-text-light pointer-events-none" />
+                <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-text-alpha pointer-events-none" />
               </div>
             </div>
           </div>
@@ -271,59 +271,85 @@ export default function Shop() {
           {activeFiltersCount > 0 && (
             <div className="flex flex-wrap gap-2 mb-6">
               {category && (
-                <span className="inline-flex items-center gap-1.5 bg-primary/10 text-primary-dark text-xs font-medium px-3 py-1.5 rounded-full">
+                <span className="inline-flex items-center gap-1.5 bg-black text-white text-xs font-medium px-3 py-1.5 rounded-full">
                   {categories.find((c) => c.slug === category)?.name}
-                  <button onClick={() => updateParam('category', '')} className="hover:text-primary-dark"><X size={12} /></button>
+                  <button onClick={() => updateParam('category', '')} className="hover:text-black"><X size={12} /></button>
                 </span>
               )}
               {size && (
-                <span className="inline-flex items-center gap-1.5 bg-primary/10 text-primary-dark text-xs font-medium px-3 py-1.5 rounded-full">
+                <span className="inline-flex items-center gap-1.5 bg-black text-white text-xs font-medium px-3 py-1.5 rounded-full">
                   Size {size}
-                  <button onClick={() => updateParam('size', '')} className="hover:text-primary-dark"><X size={12} /></button>
+                  <button onClick={() => updateParam('size', '')} className="hover:text-black"><X size={12} /></button>
                 </span>
               )}
               {color && (
-                <span className="inline-flex items-center gap-1.5 bg-primary/10 text-primary-dark text-xs font-medium px-3 py-1.5 rounded-full">
+                <span className="inline-flex items-center gap-1.5 bg-black text-white text-xs font-medium px-3 py-1.5 rounded-full">
                   {color}
-                  <button onClick={() => updateParam('color', '')} className="hover:text-primary-dark"><X size={12} /></button>
+                  <button onClick={() => updateParam('color', '')} className="hover:text-black"><X size={12} /></button>
                 </span>
               )}
               {material && (
-                <span className="inline-flex items-center gap-1.5 bg-primary/10 text-primary-dark text-xs font-medium px-3 py-1.5 rounded-full">
+                <span className="inline-flex items-center gap-1.5 bg-black text-white text-xs font-medium px-3 py-1.5 rounded-full">
                   {materials.find((m) => m.slug === material)?.name}
-                  <button onClick={() => updateParam('material', '')} className="hover:text-primary-dark"><X size={12} /></button>
+                  <button onClick={() => updateParam('material', '')} className="hover:text-black"><X size={12} /></button>
                 </span>
               )}
               {search && (
-                <span className="inline-flex items-center gap-1.5 bg-primary/10 text-primary-dark text-xs font-medium px-3 py-1.5 rounded-full">
+                <span className="inline-flex items-center gap-1.5 bg-black text-white text-xs font-medium px-3 py-1.5 rounded-full">
                   "{search}"
-                  <button onClick={() => updateParam('search', '')} className="hover:text-primary-dark"><X size={12} /></button>
+                  <button onClick={() => updateParam('search', '')} className="hover:text-black"><X size={12} /></button>
                 </span>
               )}
               {(minPrice || maxPrice) && (
-                <span className="inline-flex items-center gap-1.5 bg-primary/10 text-primary-dark text-xs font-medium px-3 py-1.5 rounded-full">
+                <span className="inline-flex items-center gap-1.5 bg-black text-white text-xs font-medium px-3 py-1.5 rounded-full">
                   {minPrice && maxPrice ? `${formatPrice(minPrice)} - ${formatPrice(maxPrice)}` : minPrice ? `Over ${formatPrice(minPrice)}` : `Under ${formatPrice(maxPrice)}`}
-                  <button onClick={() => { updateParam('minPrice', ''); updateParam('maxPrice', ''); }} className="hover:text-primary-dark"><X size={12} /></button>
+                  <button onClick={() => { updateParam('minPrice', ''); updateParam('maxPrice', ''); }} className="hover:text-black"><X size={12} /></button>
                 </span>
               )}
-              <button onClick={clearAllFilters} className="text-xs text-text-light hover:text-error font-medium transition-colors">Clear all</button>
+              <button onClick={clearAllFilters} className="text-xs text-text-alpha hover:text-black font-medium transition-colors">Clear all</button>
             </div>
           )}
 
           <div className="flex gap-8">
             {/* Sidebar Filters */}
             <aside className={`${filtersOpen ? 'block' : 'hidden'} md:block w-full md:w-72 flex-shrink-0`}>
-              <div className="sticky top-40 space-y-8">
+              <div className="stiletto-filter-bar">
+                <div className="stiletto-filter-bar-inner">
+                  <button
+                    onClick={() => setFiltersOpen(!filtersOpen)}
+                    className="stiletto-filter-button flex items-center gap-2 md:px-4 md:py-2.5"
+                  >
+                    <SlidersHorizontal size={14} /> Filters
+                    {activeFiltersCount > 0 && (
+                      <span className="bg-white text-black text-[10px] w-4 h-4 rounded-full flex items-center justify-center ml-1">
+                        {activeFiltersCount}
+                      </span>
+                    )}
+                  </button>
+                  <div className="relative flex-1">
+                    <select
+                      value={sort}
+                      onChange={(e) => updateParam('sort', e.target.value)}
+                      className="stiletto-sort-select w-full pr-10"
+                      aria-label="Sort products"
+                    >
+                      {sortOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                    </select>
+                    <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-text-alpha pointer-events-none" />
+                  </div>
+                </div>
+              </div>
 
+              <div className={`${filtersOpen ? 'block' : 'hidden'} md:block sticky top-24 space-y-8`}>
                 {/* Categories */}
                 <div>
-                  <h3 className="font-semibold text-sm mb-4 flex items-center gap-2">
-                    <Sparkles size={14} className="text-primary-dark" /> Categories
+                  <h3 className="font-semibold text-sm mb-4 flex items-center gap-2 text-text-alpha uppercase tracking-wider">
+                    <Sparkles size={14} className="text-text-alpha" /> Categories
                   </h3>
                   <div className="space-y-1">
                     <button
                       onClick={() => updateParam('category', '')}
-                      className={`w-full text-left py-2 px-3 rounded-lg text-sm transition-all ${!category ? 'bg-primary/10 text-primary-dark font-semibold' : 'text-text-light hover:bg-bg hover:text-primary-dark'}`}
+                      className={`w-full text-left py-2 px-3 rounded-lg text-sm transition-all ${!category ? 'bg-black text-white font-semibold border-black' : 'text-text-alpha hover:bg-[#f5f5f5] hover:text-black border-white hover:border-black/30'}`}
                     >
                       All Products
                     </button>
@@ -331,7 +357,7 @@ export default function Shop() {
                       <button
                         key={cat.slug}
                         onClick={() => updateParam('category', cat.slug)}
-                        className={`w-full text-left py-2 px-3 rounded-lg text-sm flex items-center gap-2 transition-all ${category === cat.slug ? 'bg-primary/10 text-primary-dark font-semibold' : 'text-text-light hover:bg-bg hover:text-primary-dark'}`}
+                        className={`w-full text-left py-2 px-3 rounded-lg text-sm flex items-center gap-2 transition-all ${category === cat.slug ? 'bg-black text-white font-semibold border-black' : 'text-text-alpha hover:bg-[#f5f5f5] hover:text-black border-white hover:border-black/30'}`}
                       >
                         <span className="text-base">{categoryIcons[cat.slug] || '📦'}</span>
                         {cat.name}
@@ -342,17 +368,13 @@ export default function Shop() {
 
                 {/* Sizes */}
                 <div>
-                  <h3 className="font-semibold text-sm mb-4">Size</h3>
+                  <h3 className="font-semibold text-sm mb-4 text-text-alpha uppercase tracking-wider">Size</h3>
                   <div className="flex flex-wrap gap-2">
                     {clothingSizes.map((s) => (
                       <button
                         key={s}
                         onClick={() => updateParam('size', size === s ? '' : s)}
-                        className={`w-10 h-10 rounded-lg text-xs font-medium border transition-all flex items-center justify-center ${
-                          size === s
-                            ? 'bg-secondary text-white border-primary'
-                            : 'border-border text-text-light hover:border-primary hover:text-primary-dark'
-                        }`}
+                        className={`w-10 h-10 rounded-lg text-xs font-medium border transition-all flex items-center justify-center ${size === s ? 'bg-black text-white border-black' : 'border-white text-text-alpha hover:border-black/30 hover:text-black'}`}
                       >
                         {s}
                       </button>
@@ -363,11 +385,7 @@ export default function Shop() {
                       <button
                         key={s}
                         onClick={() => updateParam('size', size === s ? '' : s)}
-                        className={`w-10 h-10 rounded-lg text-xs font-medium border transition-all flex items-center justify-center ${
-                          size === s
-                            ? 'bg-secondary text-white border-primary'
-                            : 'border-border text-text-light hover:border-primary hover:text-primary-dark'
-                        }`}
+                        className={`w-10 h-10 rounded-lg text-xs font-medium border transition-all flex items-center justify-center ${size === s ? 'bg-black text-white border-black' : 'border-white text-text-alpha hover:border-black/30 hover:text-black'}`}
                       >
                         {s}
                       </button>
@@ -377,13 +395,13 @@ export default function Shop() {
 
                 {/* Colors */}
                 <div>
-                  <h3 className="font-semibold text-sm mb-4">Color</h3>
+                  <h3 className="font-semibold text-sm mb-4 text-text-alpha uppercase tracking-wider">Color</h3>
                   <div className="flex flex-wrap gap-2">
                     {colorSwatches.map((c) => (
                       <button
                         key={c.name}
                         onClick={() => updateParam('color', color === c.name ? '' : c.name)}
-                        className={`w-8 h-8 rounded-full border-2 transition-all ${color === c.name ? 'border-primary scale-110 ring-2 ring-primary/20' : 'border-border hover:border-primary/50'}`}
+                        className={`w-8 h-8 rounded-full border-2 transition-all ${color === c.name ? 'border-black scale-110 ring-2 ring-black/20' : 'border-white hover:border-black/30'}`}
                         style={{ backgroundColor: c.hex }}
                         title={c.name}
                         aria-label={`Color: ${c.name}`}
@@ -394,19 +412,15 @@ export default function Shop() {
 
                 {/* Materials */}
                 <div>
-                  <h3 className="font-semibold text-sm mb-4 flex items-center gap-2">
-                    <Package size={14} className="text-primary-dark" /> Material
+                  <h3 className="font-semibold text-sm mb-4 flex items-center gap-2 text-text-alpha uppercase tracking-wider">
+                    <Package size={14} className="text-text-alpha" /> Material
                   </h3>
                   <div className="flex flex-wrap gap-2">
                     {materials.map((m) => (
                       <button
                         key={m.slug}
                         onClick={() => updateParam('material', material === m.slug ? '' : m.slug)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
-                          material === m.slug
-                            ? 'bg-secondary text-white border-primary'
-                            : 'border-border text-text-light hover:border-primary hover:text-primary-dark'
-                        }`}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${material === m.slug ? 'bg-black text-white border-black' : 'border-white text-text-alpha hover:border-black/30 hover:text-black'}`}
                       >
                         {m.name}
                       </button>
@@ -416,16 +430,16 @@ export default function Shop() {
 
                 {/* Price Range */}
                 <div>
-                  <h3 className="font-semibold text-sm mb-4">Price Range</h3>
+                  <h3 className="font-semibold text-sm mb-4 text-text-alpha uppercase tracking-wider">Price Range</h3>
                   {/* Slider */}
                   <div className="px-1 mb-3">
-                    <div className="flex justify-between text-xs text-text-light mb-2">
+                    <div className="flex justify-between text-xs text-text-alpha mb-2">
                       <span>{formatPrice(sliderMin)}</span>
                       <span>{formatPrice(sliderMax)}</span>
                     </div>
-                    <div className="relative h-1 bg-border rounded-full">
+                    <div className="relative h-1 bg-white rounded-full">
                       <div
-                        className="absolute h-1 bg-primary rounded-full"
+                        className="absolute h-1 bg-black rounded-full"
                         style={{ left: `${(sliderMin / 8000) * 100}%`, right: `${100 - (sliderMax / 8000) * 100}%` }}
                       />
                     </div>
@@ -474,7 +488,7 @@ export default function Shop() {
                             if (isActive) { updateParam('minPrice', ''); updateParam('maxPrice', ''); setSliderMin(0); setSliderMax(8000); }
                             else { updateParam('minPrice', range.min); updateParam('maxPrice', range.max); setSliderMin(range.min); setSliderMax(range.max); }
                           }}
-                          className={`w-full text-left py-2 px-3 rounded-lg text-sm transition-all ${isActive ? 'bg-primary/10 text-primary-dark font-semibold' : 'text-text-light hover:bg-bg hover:text-primary-dark'}`}
+                          className={`w-full text-left py-2 px-3 rounded-lg text-sm transition-all ${isActive ? 'bg-black text-white font-semibold border-black' : 'text-text-alpha hover:bg-[#f5f5f5] hover:text-black border-white hover:border-black/30'}`}
                         >
                           {range.label}
                         </button>
@@ -484,14 +498,14 @@ export default function Shop() {
                 </div>
 
                 {/* Trust Signals */}
-                <div className="bg-bg rounded-card p-4 space-y-3">
+                <div className="bg-[#f5f5f5] rounded-card p-4 space-y-3 border border-white">
                   {[
                     { icon: <Truck size={16} />, text: get('trust_free_shipping_note', `Free shipping over KSh ${get('free_shipping_threshold', '5,000')}`) },
                     { icon: <Shield size={16} />, text: get('secure_payment_note', 'Secure M-Pesa checkout') },
                     { icon: <RotateCcw size={16} />, text: get('return_policy_full', '7-day easy returns') },
                   ].map((item) => (
-                    <div key={item.text} className="flex items-center gap-2 text-xs text-text-light">
-                      <span className="text-primary-dark">{item.icon}</span> {item.text}
+                    <div key={item.text} className="flex items-center gap-2 text-xs text-text-alpha">
+                      <span className="text-black">{item.icon}</span> {item.text}
                     </div>
                   ))}
                 </div>
@@ -503,8 +517,8 @@ export default function Shop() {
               {loading ? (
                 <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5">
                   {[...Array(8)].map((_, i) => (
-                    <div key={i} className="card p-0 overflow-hidden">
-                      <div className="aspect-[3/4] skeleton" />
+                    <div key={i} className="stiletto-product-card p-0 overflow-hidden">
+                      <div className="aspect-[3/4] stiletto-bg-meta skeleton" />
                       <div className="p-4 space-y-3">
                         <div className="skeleton h-3 w-1/3" />
                         <div className="skeleton h-4 w-3/4" />
@@ -517,12 +531,12 @@ export default function Shop() {
                 </div>
               ) : products.length === 0 ? (
                 <div className="text-center py-24">
-                  <div className="w-20 h-20 rounded-full bg-primary/5 flex items-center justify-center mx-auto mb-6">
-                    <Search size={32} className="text-primary/30" />
+                  <div className="w-20 h-20 rounded-full bg-black/10 flex items-center justify-center mx-auto mb-6">
+                    <Search size={32} className="text-black/30" />
                   </div>
                   <h2 className="font-heading text-2xl font-bold mb-3">No products found</h2>
-                  <p className="text-text-light mb-6">Try adjusting your filters or search terms.</p>
-                  <button onClick={clearAllFilters} className="btn-primary">Clear All Filters</button>
+                  <p className="text-text-alpha mb-6">Try adjusting your filters or search terms.</p>
+                  <button onClick={clearAllFilters} className="stiletto-btn">Clear All Filters</button>
                 </div>
               ) : (
                 <>
@@ -541,104 +555,91 @@ export default function Shop() {
                           initial={{ opacity: 0, y: 20 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: i * 0.03 }}
-                          className="group card card-hover p-0 overflow-hidden"
+                          className="stiletto-product-card"
                         >
                           <Link to={`/product/${product.slug}`} className="block">
-                            <div className="aspect-[3/4] bg-gradient-to-br from-primary/5 to-primary/10 relative overflow-hidden">
+                            <div className="stiletto-product-media">
                               <ProductImg
                                 product={product}
                                 variant={variant}
                                 eager
                                 className="absolute inset-0 w-full h-full text-sm"
-                                imgClassName="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                imgClassName="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                               />
-                              {/* Badge */}
+                              <img
+                                src={product.variants?.[1]?.images?.[0] || product.variants?.[0]?.images?.[1] || variant.images?.[1] || ''}
+                                alt=""
+                                loading="lazy"
+                                decoding="async"
+                                className="stiletto-product-image-two"
+                                onError={() => {}}
+                              />
                               {badge && (
-                                <span className={`absolute top-3 left-3 text-xs font-bold px-2.5 py-1 rounded-full ${badge.style}`}>
+                                <span className={`stiletto-badge ${badge.style === 'bg-error text-white' ? 'stiletto-badge-sale' : badge.style === 'bg-success text-white' ? 'stiletto-badge-new' : badge.style === 'bg-secondary text-white' ? 'stiletto-badge-sold' : 'stiletto-badge'} z-20`}>
                                   {badge.text}
                                 </span>
                               )}
                               {/* Wishlist */}
                               <button
                                 onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleWishlist(product._id); }}
-                                className="absolute top-3 right-3 w-9 h-9 bg-white/80 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-white z-10"
+                                className="absolute top-3 right-3 w-9 h-9 bg-white/80 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 z-20"
                                 aria-label={isWished ? 'Remove from wishlist' : 'Add to wishlist'}
                               >
-                                <Heart size={14} className={isWished ? 'text-error fill-error' : 'text-text-light'} />
+                                <Heart size={14} className={isWished ? 'text-[#c51c26] fill-[#c51c26]' : 'text-text-alpha'} />
                               </button>
-                              {/* Quick Actions */}
-                              <div className="absolute bottom-3 left-3 right-3 flex gap-2 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+                              {/* Quick View */}
+                              <button
+                                onClick={(e) => { e.preventDefault(); e.stopPropagation(); openQuickView(product); }}
+                                className="stiletto-quick-view"
+                              >
+                                Quick View
+                              </button>
+                              {/* Add to bag hover */}
+                              {!inStock ? (
                                 <button
-                                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); openQuickView(product); }}
-                                  className="flex-1 bg-white/90 backdrop-blur-sm text-text text-xs font-semibold py-2.5 rounded-lg text-center hover:bg-white transition-colors flex items-center justify-center gap-1"
-                                >
-                                  <Eye size={12} /> Quick View
-                                </button>
-                                <button
-                                  onClick={(e) => {
-                                    e.preventDefault(); e.stopPropagation();
-                                    if (!inStock) return toast.error('Out of stock');
-                                    addItem(product._id, 0);
-                                    toast.success(`${product.name} added!`);
-                                  }}
-                                  className="w-10 bg-secondary text-white rounded-lg flex items-center justify-center hover:bg-primary-dark transition-colors"
-                                  disabled={!inStock}
-                                  aria-label="Add to bag"
+                                  disabled
+                                  className="absolute bottom-3 left-3 right-3 flex gap-2 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300"
                                 >
                                   <ShoppingBag size={14} />
                                 </button>
-                              </div>
+                              ) : (
+                                <button
+                                  onClick={(e) => {
+                                    e.preventDefault(); e.stopPropagation();
+                                    addItem(product._id, 0);
+                                    toast.success(`${product.name} added!`);
+                                  }}
+                                  className="absolute bottom-3 left-3 right-3 flex gap-2 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300 z-20"
+                                  aria-label="Add to bag"
+                                >
+                                  <ShoppingBag size={14} className="text-black" />
+                                </button>
+                              )}
                             </div>
                           </Link>
-                          <div className="p-4">
+                          <div className="stiletto-product-meta">
                             {product.category && (
-                              <p className="text-xs text-text-muted uppercase tracking-wider mb-1">{product.category.name}</p>
+                              <p className="stiletto-product-vendor">{product.category.name}</p>
                             )}
                             <Link to={`/product/${product.slug}`}>
-                              <h3 className="font-medium text-sm truncate group-hover:text-primary-dark transition-colors">{product.name}</h3>
+                              <h3 className="stiletto-product-title">{product.name}</h3>
                             </Link>
                             {/* Rating */}
                             {product.avgRating > 0 ? (
-                              <div className="flex items-center gap-1 mt-1.5">
+                              <div className="flex justify-center items-center gap-1 mt-1.5">
                                 {[...Array(5)].map((_, j) => (
-                                  <Star key={j} size={11} className={j < Math.round(product.avgRating) ? 'text-warning fill-warning' : 'text-border'} />
+                                  <Star key={j} size={11} className={j < Math.round(product.avgRating) ? 'text-[#c51c26] fill-[#c51c26]' : 'text-text-alpha'} />
                                 ))}
-                                <span className="text-xs text-text-muted ml-0.5">{product.avgRating} ({product.reviewCount})</span>
+                                <span className="text-xs text-text-alpha ml-0.5">{product.avgRating} ({product.reviewCount})</span>
                               </div>
                             ) : (
                               <div className="mt-1.5" />
                             )}
                             {/* Price */}
-                            <div className="flex items-center gap-2 mt-2">
-                              <span className="font-bold text-text">{formatPrice(salePrice || price)}</span>
-                              {salePrice && <span className="text-text-light text-xs line-through">{formatPrice(price)}</span>}
+                            <div className="flex justify-center gap-2 mt-2">
+                              <span className="stiletto-product-price">{formatPrice(salePrice || price)}</span>
+                              {salePrice && <span className="text-text-alpha text-sm line-through">{formatPrice(price)}</span>}
                             </div>
-                            {/* Color swatches */}
-                            {product.variants && product.variants.length > 1 && (
-                              <div className="flex items-center gap-1 mt-2">
-                                {[...new Set(product.variants.map((v) => v.color))].slice(0, 4).map((c) => {
-                                  const v = product.variants.find((vv) => vv.color === c);
-                                  return (
-                                    <span key={c} className="w-3 h-3 rounded-full border border-border" style={{ backgroundColor: v?.colorHex || '#ccc' }} title={c} />
-                                  );
-                                })}
-                                {new Set(product.variants.map((v) => v.color)).size > 4 && (
-                                  <span className="text-xs text-text-muted">+{new Set(product.variants.map((v) => v.color)).size - 4}</span>
-                                )}
-                              </div>
-                            )}
-                            {/* Add to Cart */}
-                            <button
-                              onClick={() => {
-                                if (!inStock) return toast.error('Out of stock');
-                                addItem(product._id, 0);
-                                toast.success(`${product.name} added!`);
-                              }}
-                              disabled={!inStock}
-                              className="mt-3 w-full btn-primary text-sm py-2 flex items-center justify-center gap-2 disabled:opacity-50"
-                            >
-                              <ShoppingBag size={13} /> {inStock ? 'Add to Bag' : 'Out of Stock'}
-                            </button>
                           </div>
                         </motion.div>
                       );
@@ -651,7 +652,7 @@ export default function Shop() {
                       <button
                         onClick={() => updateParam('page', String(Math.max(1, page - 1)))}
                         disabled={page <= 1}
-                        className="w-10 h-10 rounded-lg border border-border text-sm font-medium hover:border-primary hover:text-primary-dark transition-all disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center"
+                        className="w-10 h-10 rounded-lg border border-white text-xs font-medium transition-all disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center hover:border-black/30 hover:text-black"
                       >
                         <ChevronRight size={16} className="rotate-180" />
                       </button>
@@ -659,11 +660,7 @@ export default function Shop() {
                         <button
                           key={i}
                           onClick={() => updateParam('page', String(i + 1))}
-                          className={`w-10 h-10 rounded-lg text-sm font-medium transition-all ${
-                            page === i + 1
-                              ? 'bg-secondary text-white'
-                              : 'bg-white border border-border text-text hover:border-primary hover:text-primary-dark'
-                          }`}
+                          className={`w-10 h-10 rounded-lg text-xs font-medium transition-all ${page === i + 1 ? 'bg-black text-white border-black' : 'bg-white border border-white text-text-alpha hover:border-black/30 hover:text-black'}`}
                         >
                           {i + 1}
                         </button>
@@ -671,7 +668,7 @@ export default function Shop() {
                       <button
                         onClick={() => updateParam('page', String(Math.min(pages, page + 1)))}
                         disabled={page >= pages}
-                        className="w-10 h-10 rounded-lg border border-border text-sm font-medium hover:border-primary hover:text-primary-dark transition-all disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center"
+                        className="w-10 h-10 rounded-lg border border-white text-xs font-medium transition-all disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center hover:border-black/30 hover:text-black"
                       >
                         <ChevronRight size={16} />
                       </button>

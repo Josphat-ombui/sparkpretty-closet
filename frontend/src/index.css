@@ -381,6 +381,595 @@ body, .gradient-hero, .gradient-soft, .footer-gradient, .header-top,
 }
 
 /* ============================================================
+   STILETTO DESIGN SYSTEM — Monkees of Wilmington inspired
+   Editorial black/white fashion aesthetic layered over
+   the existing 4-theme token system.
+   ============================================================ */
+
+@layer components {
+  /* ---------- Stiletto typography ---------- */
+  .stiletto-heading {
+    font-family: var(--font-heading, 'Playfair Display', Georgia, serif);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.1;
+  }
+  .stiletto-body {
+    font-family: var(--font-body, 'Inter', sans-serif);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.5;
+  }
+
+  /* ---------- Stiletto color overrides (editorial B/W) ---------- */
+  .stiletto-black-text { color: #000000; }
+  .stiletto-white-bg { background-color: #ffffff; }
+  .stiletto-bg-meta { background-color: #f5f5f5; }
+  .stiletto-border-white { border-color: #ffffff; }
+  .stiletto-footer-bg { background-color: #E1E7EC; color: #000000; }
+  .stiletto-text-meta { color: rgba(0, 0, 0, 0.6); }
+  .stiletto-text-alpha { color: rgba(0, 0, 0, 0.35); }
+  .stiletto-text-8 { color: rgba(0, 0, 0, 0.08); }
+  .stiletto-border-meta { border-color: rgba(255, 255, 255, 0.6); }
+
+  /* ---------- Stiletto buttons ---------- */
+  .stiletto-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 12px;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    transition: all 0.2s;
+    outline: none;
+    background-color: #000000;
+    color: #ffffff;
+    border: none;
+    cursor: pointer;
+  }
+  .stiletto-btn:focus-visible {
+    ring-width: 2px;
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--primary, #000000);
+  }
+  .stiletto-btn:active { transform: scale(0.98); }
+  .stiletto-btn:hover { background-color: #333333; transform: translateY(-1px); }
+  .stiletto-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 12px;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    transition: all 0.2s;
+    outline: none;
+    background-color: transparent;
+    color: #000000;
+    border: 1px solid #000000;
+    cursor: pointer;
+  }
+  .stiletto-btn-outline:focus-visible {
+    ring-width: 2px;
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--primary, #000000);
+  }
+  .stiletto-btn-outline:active { transform: scale(0.98); }
+  .stiletto-btn-outline:hover { background-color: #f5f5f5; }
+
+  /* ---------- Stiletto product badge ---------- */
+  .stiletto-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    padding: 3px 6px;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    background-color: #f5f5f5;
+    color: #000000;
+  }
+  .stiletto-badge-sale {
+    background-color: #c51c26;
+    color: #ffffff;
+  }
+  .stiletto-badge-sold {
+    background-color: #f89cb6;
+    color: #ffffff;
+  }
+  .stiletto-badge-new,
+  .stiletto-badge-popular {
+    background-color: #000000;
+    color: #ffffff;
+  }
+
+  /* ---------- Stiletto product card ---------- */
+  .stiletto-product-card {
+    background-color: #ffffff;
+    border-radius: 0.75rem;
+    border: 1px solid #ffffff;
+    overflow: hidden;
+    position: relative;
+    transition: all 0.3s ease;
+  }
+  .stiletto-product-card:hover {
+    border-color: rgba(255, 255, 255, 0.6);
+    transform: translateY(-2px);
+  }
+  .stiletto-product-media {
+    aspect-ratio: 3/4;
+    position: relative;
+    overflow: hidden;
+    background-color: #f5f5f5;
+  }
+  .stiletto-product-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.7s;
+  }
+  .stiletto-product-media:hover img {
+    transform: scale(1.05);
+  }
+  .stiletto-product-image-two {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .stiletto-product-badge {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 20;
+  }
+  .stiletto-quick-view {
+    position: absolute;
+    bottom: 0.75rem;
+    left: 0.75rem;
+    z-index: 20;
+    background-color: #ffffff;
+    color: #000000;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+  .stiletto-quick-view:hover { background-color: #f5f5f5; }
+  .stiletto-quick-view:active { transform: scale(0.98); }
+  .stiletto-product-meta {
+    padding: 1.25rem 1.25rem 1rem 1.25rem;
+    text-align: center;
+  }
+  .stiletto-product-title {
+    font-family: var(--font-heading, 'Playfair Display', Georgia, serif);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.1;
+    font-size: var(--font-size-listing-title, var(--font-size-body-100));
+    letter-spacing: 0.02em;
+    margin-bottom: 0.25rem;
+    display: block;
+  }
+  .stiletto-product-vendor {
+    color: rgba(0, 0, 0, 0.35);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+  .stiletto-product-price {
+    font-family: var(--font-body, 'Inter', sans-serif);
+    font-weight: 700;
+    color: #000000;
+    font-size: 0.875rem;
+  }
+
+  /* ---------- Stiletto collection / filter bar ---------- */
+  .stiletto-collection-banner {
+    position: relative;
+    overflow: hidden;
+    background-color: #f5f5f5;
+    color: #000000;
+  }
+  .stiletto-collection-heading {
+    font-family: var(--font-heading, 'Playfair Display', Georgia, serif);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+    display: block;
+    font-size: clamp(2.047rem, 1.808rem + 1.021vw, 2.625rem);
+    letter-spacing: 0.01em;
+  }
+  .stiletto-collection-text {
+    color: rgba(0, 0, 0, 0.35);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .stiletto-filter-bar {
+    border-top: 1px solid #ffffff;
+    background-color: #ffffff;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    border-color: #ffffff;
+    background-color: #ffffff;
+  }
+  .stiletto-filter-bar-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 4px 1rem 4px 1rem;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+  .stiletto-filter-button {
+    padding: 4px 8px;
+    border-radius: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    border: 1px solid #ffffff;
+    transition: all 0.2s;
+    background-color: #ffffff;
+    color: #000000;
+    border-color: #ffffff;
+    cursor: pointer;
+  }
+  .stiletto-filter-button:hover { background-color: #f5f5f5; border-color: rgba(255,255,255,0.6); }
+  .stiletto-filter-button.active {
+    background-color: #000000;
+    color: #ffffff;
+    border-color: #000000;
+  }
+  .stiletto-sort-select {
+    appearance: none;
+    background-color: #ffffff;
+    border: 1px solid #ffffff;
+    padding: 4px 8px;
+    border-radius: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #000000;
+  }
+  .stiletto-sort-select:hover { border-color: rgba(255,255,255,0.6); }
+
+  /* ---------- Stiletto product page ---------- */
+  .stiletto-product-media-container {
+    position: relative;
+    overflow: hidden;
+    background-color: #f5f5f5;
+  }
+  .stiletto-product-lightbox-media {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .stiletto-product-details {
+    background-color: #ffffff;
+  }
+  .stiletto-product-header {
+    margin-bottom: 1.5rem;
+  }
+  .stiletto-product-title-main {
+    font-family: var(--font-heading, 'Playfair Display', Georgia, serif);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.1;
+    font-size: clamp(1.755rem, 1.550rem + 0.875vw, 2.25rem);
+    letter-spacing: 0.01em;
+    margin-bottom: 0.5rem;
+  }
+  .stiletto-product-vendor-main {
+    color: rgba(0, 0, 0, 0.35);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    margin-bottom: 1rem;
+    display: block;
+  }
+  .stiletto-product-price-main {
+    font-size: 1.875rem;
+    font-weight: 700;
+    color: #000000;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+  .stiletto-product-price-compare {
+    color: rgba(0, 0, 0, 0.35);
+    font-size: 1.125rem;
+    text-decoration: line-through;
+    margin-left: 0.5rem;
+  }
+  .stiletto-buy-box {
+    background-color: #ffffff;
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    border: 1px solid #ffffff;
+    position: sticky;
+    top: 7rem;
+    border-color: #ffffff;
+    background-color: #ffffff;
+    box-shadow: var(--shadow-card);
+  }
+  .stiletto-color-swatch {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .stiletto-color-swatch.selected {
+    border-color: #000000;
+    box-shadow: 0 0 0 2px rgba(0,0,0,0.2);
+  }
+  .stiletto-size-button {
+    padding: 4px 8px;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border: 1px solid #ffffff;
+    transition: all 0.2s;
+    background-color: #ffffff;
+    color: #000000;
+    border-color: #ffffff;
+    cursor: pointer;
+  }
+  .stiletto-size-button.selected {
+    background-color: #000000;
+    color: #ffffff;
+    border-color: #000000;
+  }
+  .stiletto-size-button.disabled {
+    border-color: #ffffff;
+    color: rgba(0,0,0,0.4);
+    text-decoration: line-through;
+    cursor: not-allowed;
+  }
+  .stiletto-add-to-bag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 12px;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    transition: all 0.2s;
+    outline: none;
+    background-color: #000000;
+    color: #ffffff;
+    border: none;
+    cursor: pointer;
+    width: 100%;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+    flex-direction: row;
+  }
+  .stiletto-add-to-bag:focus-visible {
+    ring-width: 2px;
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--primary, #000000);
+  }
+  .stiletto-add-to-bag:active { transform: scale(0.98); }
+  .stiletto-add-to-bag:hover { background-color: #333333; transform: translateY(-1px); }
+  .stiletto-add-to-bag:disabled { opacity: 0.5; cursor: not-allowed; }
+  .stiletto-trust-signals {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+  }
+  .stiletto-trust-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    font-size: 0.75rem;
+    color: rgba(0, 0, 0, 0.35);
+    padding: 2px;
+    background-color: #f5f5f5;
+    border-radius: 0.5rem;
+  }
+  .stiletto-whatsapp-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 0.75rem;
+    color: rgba(0, 0, 0, 0.35);
+    font-weight: 500;
+    border: 1px solid rgba(0,0,0,0.3);
+    border-radius: 0.5rem;
+    padding-top: 2.5rem;
+    padding-bottom: 2.5rem;
+    transition: all 0.2s;
+    border-color: rgba(0,0,0,0.3);
+    cursor: pointer;
+  }
+  .stiletto-whatsapp-cta:hover { background-color: #f5f5f5; }
+
+  /* ---------- Stiletto journal / blog ---------- */
+  .stiletto-journal-hero {
+    position: relative;
+    overflow: hidden;
+    background-color: #f5f5f5;
+    color: #000000;
+  }
+  .stiletto-journal-heading {
+    font-family: var(--font-heading, 'Playfair Display', Georgia, serif);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.1;
+    font-size: clamp(2.633rem, 2.325rem + 1.313vw, 3.375rem);
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+  }
+  .stiletto-journal-text {
+    color: rgba(0, 0, 0, 0.35);
+    font-size: 1.125rem;
+    line-height: 1.5;
+    margin-bottom: 2rem;
+    max-width: 32rem;
+  }
+  .stiletto-journal-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 12px;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    transition: all 0.2s;
+    outline: none;
+    background-color: #000000;
+    color: #ffffff;
+    border: none;
+    cursor: pointer;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+    flex-direction: row;
+  }
+  .stiletto-journal-cta:focus-visible {
+    ring-width: 2px;
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--primary, #000000);
+  }
+  .stiletto-journal-cta:active { transform: scale(0.98); }
+  .stiletto-journal-cta:hover { background-color: #333333; }
+  .stiletto-post-card {
+    background-color: #ffffff;
+    border-radius: 0.75rem;
+    border: 1px solid #ffffff;
+    overflow: hidden;
+    position: relative;
+    transition: all 0.3s ease;
+    border-color: #ffffff;
+    background-color: #ffffff;
+  }
+  .stiletto-post-card:hover { border-color: rgba(255,255,255,0.6); transform: translateY(-2px); }
+  .stiletto-post-media {
+    aspect-ratio: 16/9;
+    position: relative;
+    overflow: hidden;
+    background-color: #f5f5f5;
+  }
+  .stiletto-post-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s;
+  }
+  .stiletto-post-media:hover img { transform: scale(1.05); }
+  .stiletto-post-meta {
+    padding: 1.25rem;
+  }
+  .stiletto-post-category {
+    color: rgba(0, 0, 0, 0.35);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    margin-bottom: 0.25rem;
+    display: block;
+  }
+  .stiletto-post-title {
+    font-family: var(--font-heading, 'Playfair Display', Georgia, serif);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.1;
+    font-size: 1.125rem;
+    font-size: 1.125rem;
+    margin-bottom: 0.5rem;
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+  }
+  .stiletto-post-excerpt {
+    color: rgba(0, 0, 0, 0.35);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+  }
+  .stiletto-post-read-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: rgba(0, 0, 0, 0.35);
+    transition: color 0.2s;
+    cursor: pointer;
+  }
+  .stiletto-post-read-more:hover { color: #000000; }
+  .stiletto-article-content {
+    font-family: var(--font-body, 'Inter', sans-serif);
+    color: #000000;
+    line-height: 1.7;
+    max-width: none;
+  }
+  .stiletto-article-content h1,
+  .stiletto-article-content h2,
+  .stiletto-article-content h3,
+  .stiletto-article-content h4,
+  .stiletto-article-content h5,
+  .stiletto-article-content h6 {
+    font-family: var(--font-heading, 'Playfair Display', Georgia, serif);
+    font-weight: 400;
+    color: #000000;
+    letter-spacing: 0.01em;
+    line-height: 1.1;
+  }
+  .stiletto-article-content p {
+    color: #000000;
+    margin-bottom: 1.5rem;
+  }
+  .stiletto-article-content a {
+    color: #000000;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .stiletto-article-author {
+    margin-top: 3rem;
+    padding: 1.5rem;
+    background-color: #f5f5f5;
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background-color: #f5f5f5;
+    border-color: #ffffff;
+  }
+  .stiletto-article-cta {
+    margin-top: 3rem;
+    margin-bottom: 3rem;
+    padding: 2rem;
+    background-color: #f5f5f5;
+    border-radius: 0.75rem;
+    text-align: center;
+    background-color: #f5f5f5;
+  }
+  .stiletto-related-post {
+    background-color: #ffffff;
+    border: 1px solid #ffffff;
+    overflow: hidden;
+    position: relative;
+    transition: all 0.3s ease;
+    border-color: #ffffff;
+    background-color: #ffffff;
+  }
+  .stiletto-related-post:hover { border-color: rgba(255,255,255,0.6); }
+}
+
+/* ============================================================
    Document system (quotations, invoices, receipts, letterheads)
    ============================================================ */
 .doc-sheet {

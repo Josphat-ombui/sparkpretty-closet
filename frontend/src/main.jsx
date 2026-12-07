@@ -8,7 +8,11 @@ import { CartProvider } from './context/CartContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ContentProvider } from './context/ContentContext';
 import GoogleAnalytics from './components/GoogleAnalytics';
+import { initSentry } from './lib/sentry';
 import './index.css';
+
+// Initialize Sentry error tracking (no-op if DSN not configured)
+initSentry();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

@@ -10,8 +10,12 @@ import Setting from '../models/Setting.js';
 import Banner from '../models/Banner.js';
 import ContentVersion from '../models/ContentVersion.js';
 import Document from '../models/Document.js';
+import DiscountCode from '../models/DiscountCode.js';
+import InventoryTransaction from '../models/InventoryTransaction.js';
+import AuditLog from '../models/AuditLog.js';
 import { auth, adminOnly, editorOrAdmin } from '../middleware/auth.js';
 import { parsePagination } from '../utils/pagination.js';
+import { validate, discountCodeSchema, idParamSchema } from '../utils/validators.ts';
 import CONTENT_REGISTRY, { sectionsFromRegistry, SECTION_LABELS } from '../data/content-registry.js';
 import { clearSiteCache } from '../utils/site-cache.js';
 import adminProductsRouter from './adminProducts.js';
@@ -801,6 +805,144 @@ router.delete('/documents/:id', adminOnly, asyncHandler(async (req, res) => {
   }
   await Document.findByIdAndDelete(req.params.id);
   res.json({ success: true, data: {} });
+}));
+
+// ============================================================
+// Discount Codes
+// ============================================================
+router.get('/discounts', adminOnly, asyncHandler(async (req, res) => {
+  const { page, limit, skip } = parsePagination(req.query);
+  const search = (req.query.search || '').toString().trim();
+  const active = (req.query.active || '').toString().trim();
+  const filter = {};
+  if (search) filter.code = new RegExp(search, 'i');
+  if (active === 'true' || active === 'false') filter.active = active === 'true';
+
+  const [items, total] = await Promise.all([
+    DiscountCode.find(filter).sort('-createdAt').skip(skip).limit(limit),
+    DiscountCode.countDocuments(filter),
+  ]);
+  res.json({ success: true, data: { items, total, page, pages: Math.ceil(total / limit) || 1, limit } });
+}));
+
+router.post('/discounts', adminOnly, validate(discountCodeSchema), asyncHandler(async (req, res) => {
+  const discount = await DiscountCode.create(req.validated.body);
+  clearSiteCache();
+  res.status(201).json({ success: true, data: discount });
+}));
+
+router.get('/discounts/:id', adminOnly, validate(idParamSchema), asyncHandler(async (req, res) => {
+  const discount = await DiscountCode.findById(req.validated.params.id);
+  if (!discount) return res.status(404).json({ success: false, message: 'Discount not found' });
+  res.json({ success: true, data: discount });
+}));
+
+router.put('/discounts/:id', adminOnly, validate(idParamSchema), asyncHandler(async (req, res) => {
+  const discount = await DiscountCode.findByIdAndUpdate(
+    req.validated.params.id,
+    req.body,
+    { new: true, runValidators: true }
+  );
+  if (!discount) return res.status(404).json({ success: false, message: 'Discount not found' });
+  clearSiteCache();
+  res.json({ success: true, data: discount });
+}));
+
+router.delete('/discounts/:id', adminOnly, validate(idParamSchema), asyncHandler(async (req, res) => {
+  const discount = await DiscountCode.findByIdAndDelete(req.validated.params.id);
+  if (!discount) return res.status(404).json({ success: false, message: 'Discount not found' });
+  clearSiteCache();
+  res.json({ success: true, data: {} });
+}));
+
+// ============================================================
+// Inventory Adjustments & Audit
+// ============================================================
+router.post('/inventory/adjust', adminOnly, asyncHandler(async (req, res) => {
+  const { productId, variantIndex, quantity, type, reason, reference } = req.body;
+
+  if (!productId || variantIndex === undefined || !quantity || !type) {
+    return res.status(400).json({ success: false, message: 'productId, variantIndex, quantity, and type are required' });
+  }
+  if (!['restock', 'adjustment'].includes(type)) {
+    return res.status(400).json({ success: false, message: "type must be 'restock' or 'adjustment'" });
+  }
+
+  const product = await Product.findById(productId);
+  if (!product) return res.status(404).json({ success: false, message: 'Product not found' });
+
+  const variant = product.variants[variantIndex];
+  if (!variant) return res.status(404).json({ success: false, message: 'Variant not found' });
+
+  const previousStock = variant.stock;
+  const delta = type === 'restock' ? Math.abs(quantity) : -Math.abs(quantity);
+  const newStock = Math.max(0, previousStock + delta);
+  variant.stock = newStock;
+  await product.save();
+
+  await InventoryTransaction.create({
+    product: product._id,
+    variantIndex: Number(variantIndex),
+    type,
+    quantity: delta,
+    previousStock,
+    newStock,
+    reason: reason || `Manual ${type}`,
+    performedBy: req.user._id,
+    performedByName: req.user.name,
+  });
+
+  await AuditLog.create({
+    action: 'inventory.adjust',
+    entity: 'Product',
+    entityId: product._id,
+    previousValue: { stock: previousStock },
+    newValue: { stock: newStock, variantIndex },
+    performedBy: req.user._id,
+    performedByName: req.user.name,
+    ip: req.ip,
+    userAgent: req.get('User-Agent'),
+    requestId: req.id,
+  });
+
+  res.json({ success: true, data: { product, variant, previousStock, newStock } });
+}));
+
+router.get('/inventory/transactions', adminOnly, asyncHandler(async (req, res) => {
+  const { page, limit, skip } = parsePagination(req.query);
+  const product = (req.query.product || '').toString().trim();
+  const type = (req.query.type || '').toString().trim();
+  const filter = {};
+  if (product) filter.product = product;
+  if (type) filter.type = type;
+
+  const [items, total] = await Promise.all([
+    InventoryTransaction.find(filter)
+      .populate('product', 'name slug')
+      .sort('-createdAt')
+      .skip(skip)
+      .limit(limit),
+    InventoryTransaction.countDocuments(filter),
+  ]);
+  res.json({ success: true, data: { items, total, page, pages: Math.ceil(total / limit) || 1, limit } });
+}));
+
+// ============================================================
+// Audit Logs
+// ============================================================
+router.get('/audit-logs', adminOnly, asyncHandler(async (req, res) => {
+  const { page, limit, skip } = parsePagination(req.query);
+  const action = (req.query.action || '').toString().trim();
+  const entity = (req.query.entity || '').toString().trim();
+  const filter = {};
+  if (action) filter.action = new RegExp(action, 'i');
+  if (entity) filter.entity = new RegExp(entity, 'i');
+
+  const [items, total] = await Promise.all([
+    AuditLog.find(filter).sort('-createdAt').skip(skip).limit(limit),
+    AuditLog.countDocuments(filter),
+  ]);
+  res.json({ success: true, data: { items, total, page, pages: Math.ceil(total / limit) || 1, limit } });
 }));
 
 export default router;

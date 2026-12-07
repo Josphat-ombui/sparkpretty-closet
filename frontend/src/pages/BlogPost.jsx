@@ -75,7 +75,7 @@ export default function BlogPost() {
 
       {/* Cover Image */}
       {post.coverImage && (
-        <div className="w-full h-64 md:h-96 overflow-hidden relative">
+        <div className="w-full h-64 md:h-96 overflow-hidden relative bg-[#f5f5f5]">
           <img src={post.coverImage} alt={post.title} className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
         </div>
@@ -85,24 +85,24 @@ export default function BlogPost() {
         <div className="max-w-4xl mx-auto">
           {/* Breadcrumb */}
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <nav className="flex items-center gap-2 text-sm text-text-light mb-6" aria-label="Breadcrumb">
-              <Link to="/" className="hover:text-primary-dark">Home</Link>
+            <nav className="flex items-center gap-2 text-xs text-text-alpha uppercase tracking-wider mb-6" aria-label="Breadcrumb">
+              <Link to="/" className="hover:text-black hover:underline">Home</Link>
               <ChevronRight size={12} />
-              <Link to="/blog" className="hover:text-primary-dark">Blog</Link>
+              <Link to="/blog" className="hover:text-black hover:underline">Journal</Link>
               <ChevronRight size={12} />
-              <span className="text-text truncate max-w-[200px]">{post.title}</span>
+              <span className="text-black truncate max-w-[200px]">{post.title}</span>
             </nav>
           </motion.div>
 
           {/* Article Header */}
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-            <div className="flex items-center gap-3 text-sm text-text-muted mb-4 flex-wrap">
+            <div className="flex items-center gap-3 text-sm text-text-alpha mb-4 flex-wrap">
               <span className="flex items-center gap-1"><Calendar size={14} /> {new Date(post.createdAt).toLocaleDateString('en-KE', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
               <span className="flex items-center gap-1"><Clock size={14} /> {READING_TIME(post.content)} min read</span>
-              <span className="text-text-light">by {post.author}</span>
+              <span className="text-text-alpha">by {post.author}</span>
             </div>
 
-            <h1 className="font-heading text-3xl md:text-5xl font-bold mb-6 leading-tight">{post.title}</h1>
+            <h1 className="stiletto-heading text-3xl md:text-5xl font-normal text-black mb-6 leading-tight">{post.title}</h1>
 
             {post.tags?.length > 0 && (
               <div className="flex flex-wrap gap-2 mb-6">
@@ -110,7 +110,7 @@ export default function BlogPost() {
                   <Link
                     key={tag}
                     to={`/blog?tag=${tag}`}
-                    className="flex items-center gap-1 text-xs bg-primary/5 text-primary-dark px-3 py-1 rounded-full hover:bg-primary/10 transition-colors"
+                    className="flex items-center gap-1 text-xs bg-[#f5f5f5] text-black px-3 py-1 rounded-full hover:bg-black hover:text-white transition-colors"
                   >
                     <Tag size={10} /> {tag}
                   </Link>
@@ -119,15 +119,15 @@ export default function BlogPost() {
             )}
 
             {/* Share Bar */}
-            <div className="flex items-center gap-4 py-4 border-y border-border mb-8">
-              <span className="text-sm font-medium text-text-light flex items-center gap-1"><Share2 size={14} /> Share:</span>
-              <button onClick={shareOnTwitter} className="w-9 h-9 rounded-full bg-bg flex items-center justify-center text-text-light hover:bg-primary hover:text-white transition-all" aria-label="Share on Twitter">
+            <div className="flex items-center gap-4 py-4 border-t border-white border-b border-white mb-8">
+              <span className="text-sm font-medium text-text-alpha flex items-center gap-1"><Share2 size={14} /> Share:</span>
+              <button onClick={shareOnTwitter} className="w-9 h-9 rounded-full bg-[#f5f5f5] flex items-center justify-center text-text-alpha hover:bg-black hover:text-white transition-all" aria-label="Share on Twitter">
                 <Twitter size={16} />
               </button>
-              <button onClick={shareOnFacebook} className="w-9 h-9 rounded-full bg-bg flex items-center justify-center text-text-light hover:bg-primary hover:text-white transition-all" aria-label="Share on Facebook">
+              <button onClick={shareOnFacebook} className="w-9 h-9 rounded-full bg-[#f5f5f5] flex items-center justify-center text-text-alpha hover:bg-black hover:text-white transition-all" aria-label="Share on Facebook">
                 <Facebook size={16} />
               </button>
-              <button onClick={copyLink} className="w-9 h-9 rounded-full bg-bg flex items-center justify-center text-text-light hover:bg-primary hover:text-white transition-all" aria-label="Copy link">
+              <button onClick={copyLink} className="w-9 h-9 rounded-full bg-[#f5f5f5] flex items-center justify-center text-text-alpha hover:bg-black hover:text-white transition-all" aria-label="Copy link">
                 <Bookmark size={16} />
               </button>
             </div>
@@ -138,41 +138,36 @@ export default function BlogPost() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="prose prose-lg max-w-none
-              prose-headings:font-heading prose-headings:text-text
-              prose-p:text-text-light prose-p:leading-relaxed
-              prose-a:text-secondary prose-a:no-underline hover:prose-a:underline
-              prose-img:rounded-card
-              prose-strong:text-text"
+            className="stiletto-article-content prose-lg max-w-none"
             dangerouslySetInnerHTML={{ __html: post.content }}
           />
 
           {/* Author Card */}
-          <div className="mt-12 p-6 bg-bg rounded-card flex items-center gap-4">
-            <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center text-primary-dark font-bold text-lg flex-shrink-0">
+          <div className="stiletto-article-author">
+            <div className="w-14 h-14 rounded-full bg-[#f5f5f5] flex items-center justify-center text-black font-bold text-lg flex-shrink-0 border border-white">
               {post.author?.charAt(0) || 'S'}
             </div>
             <div>
-              <p className="font-semibold">{post.author || get('blog_post_author_fallback', 'Sparkpretty Team')}</p>
-              <p className="text-text-light text-sm">{get('blog_post_author_bio', 'Curating fashion tips and stories for the Sparkpretty community.')}</p>
+              <p className="font-semibold text-black">{post.author || get('blog_post_author_fallback', 'Sparkpretty Team')}</p>
+              <p className="text-text-alpha text-sm">{get('blog_post_author_bio', 'Curating fashion tips and stories for the Sparkpretty community.')}</p>
             </div>
           </div>
 
           {/* In-Article CTA */}
-          <div className="my-12 p-8 gradient-hero rounded-card text-center text-white">
-            <Sparkles size={28} className="mx-auto mb-4 text-white/60" />
-            <h3 className="font-heading text-2xl font-bold mb-3">{get('blog_post_cta_heading', 'Ready to Update Your Wardrobe?')}</h3>
-            <p className="text-white/80 mb-6">{get('blog_post_cta_text', 'Explore our latest collection and find your perfect look.')}</p>
-            <Link to="/shop" className="bg-white text-text px-8 py-3 rounded-lg font-semibold hover:bg-white/90 transition-all inline-flex items-center gap-2">
+          <div className="stiletto-article-cta">
+            <Sparkles size={28} className="mx-auto mb-4 text-text-alpha" />
+            <h3 className="stiletto-heading text-2xl font-normal text-black mb-3">{get('blog_post_cta_heading', 'Ready to Update Your Wardrobe?')}</h3>
+            <p className="stiletto-post-excerpt mb-6">{get('blog_post_cta_text', 'Explore our latest collection and find your perfect look.')}</p>
+            <Link to="/shop" className="stiletto-btn px-8 py-4">
               Shop Now <ArrowRight size={16} />
             </Link>
           </div>
 
           {/* Newsletter CTA */}
-          <div className="mb-12 p-6 bg-bg rounded-card text-center">
-            <Send size={24} className="text-primary-dark mx-auto mb-3" />
-            <h3 className="font-heading text-xl font-bold mb-2">{get('blog_post_newsletter_heading', 'Enjoyed this article?')}</h3>
-            <p className="text-text-light text-sm mb-4">{get('blog_post_newsletter_text', 'Subscribe for more fashion tips and get 10% off your first order.')}</p>
+          <div className="mb-12 p-6 bg-[#f5f5f5] rounded-card text-center border border-white">
+            <Send size={24} className="text-black mx-auto mb-3" />
+            <h3 className="stiletto-heading text-xl font-normal text-black mb-2">{get('blog_post_newsletter_heading', 'Enjoyed this article?')}</h3>
+            <p className="stiletto-post-excerpt text-sm mb-4">{get('blog_post_newsletter_text', 'Subscribe for more fashion tips and get 10% off your first order.')}</p>
             <form onSubmit={handleSubscribe} className="flex gap-2 max-w-md mx-auto">
               <label htmlFor="post-newsletter" className="sr-only">Email address</label>
               <input
@@ -181,35 +176,37 @@ export default function BlogPost() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Your email"
-                className="flex-1 px-4 py-2.5 rounded-lg border border-border text-sm focus:ring-2 focus:ring-primary focus:outline-none"
+                className="flex-1 px-4 py-2.5 rounded-lg bg-[#f5f5f5] text-black placeholder-text-alpha border border-white focus:ring-2 focus:ring-black focus:outline-none"
                 required
               />
-              <button type="submit" className="btn-primary text-sm py-2.5">Subscribe</button>
+              <button type="submit" className="stiletto-btn text-sm py-2.5">
+                Subscribe
+              </button>
             </form>
           </div>
 
           {/* Related Posts */}
           {relatedPosts.length > 0 && (
-            <div className="border-t border-border pt-12">
-              <h3 className="font-heading text-2xl font-bold mb-8">{get('blog_post_related_heading', 'You Might Also Like')}</h3>
+            <div className="border-t border-white pt-12">
+              <h3 className="stiletto-heading text-2xl font-normal text-black mb-8">{get('blog_post_related_heading', 'You Might Also Like')}</h3>
               <div className="grid md:grid-cols-3 gap-6">
                 {relatedPosts.map((rp) => (
-                  <Link key={rp._id} to={`/blog/${rp.slug}`} className="group card card-hover p-0 overflow-hidden">
-                    <div className="aspect-video bg-gradient-to-br from-primary/5 to-accent/10 relative overflow-hidden">
+                  <Link key={rp._id} to={`/blog/${rp.slug}`} className="group stiletto-related-post">
+                    <div className="aspect-video stiletto-post-media">
                       {rp.coverImage ? (
                         <img src={rp.coverImage} alt={rp.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                       ) : (
-                        <div className="absolute inset-0 flex items-center justify-center text-primary/20">
+                        <div className="absolute inset-0 flex items-center justify-center text-text-alpha">
                           <Sparkles size={24} />
                         </div>
                       )}
                     </div>
-                    <div className="p-5">
-                      <div className="flex items-center gap-2 text-xs text-text-muted mb-2">
+                    <div className="stiletto-post-meta">
+                      <div className="flex items-center gap-2 text-xs text-text-alpha mb-2">
                         <Calendar size={12} /> {new Date(rp.createdAt).toLocaleDateString('en-KE', { month: 'short', day: 'numeric' })}
                         <span className="flex items-center gap-1"><Clock size={12} /> {READING_TIME(rp.content)} min</span>
                       </div>
-                      <h4 className="font-heading text-sm font-bold group-hover:text-secondary transition-colors line-clamp-2">{rp.title}</h4>
+                      <h4 className="stiletto-post-title">{rp.title}</h4>
                     </div>
                   </Link>
                 ))}

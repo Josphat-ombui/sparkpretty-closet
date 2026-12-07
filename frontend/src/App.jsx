@@ -4,6 +4,7 @@ import { Toaster } from 'react-hot-toast';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
+import FloatingWhatsApp from './components/FloatingWhatsApp';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminLayout from './components/AdminLayout';
 const Home = lazy(() => import('./pages/Home'));
@@ -37,6 +38,9 @@ const AdminContacts = lazy(() => import('./pages/admin/Contacts'));
 const AdminBanners = lazy(() => import('./pages/admin/Banners'));
 const AdminMediaLibrary = lazy(() => import('./pages/admin/MediaLibrary'));
 const AdminSettings = lazy(() => import('./pages/admin/Settings'));
+const AdminDiscounts = lazy(() => import('./pages/admin/DiscountCodes'));
+const AdminInventory = lazy(() => import('./pages/admin/Inventory'));
+const AdminAuditLogs = lazy(() => import('./pages/admin/AuditLogs'));
 const AdminContentManager = lazy(() => import('./pages/admin/ContentManager'));
 const AdminDocuments = lazy(() => import('./pages/admin/Documents'));
 const DocumentForm = lazy(() => import('./pages/admin/DocumentForm'));
@@ -70,6 +74,7 @@ export default function App() {
       <Header />
       <CartDrawer />
       <Toaster position="top-center" toastOptions={{ duration: 3000, style: { borderRadius: '12px', padding: '16px', fontFamily: 'Inter, sans-serif' } }} />
+      <FloatingWhatsApp />
       <main id="main-content" className="flex-1" role="main">
         <Routes>
           <Route path="/" element={withSuspense(<Home />)} />
@@ -106,6 +111,9 @@ export default function App() {
           <Route path="/admin/media" element={editorShell(withSuspense(<AdminMediaLibrary />))} />
           <Route path="/admin/content" element={editorShell(withSuspense(<AdminContentManager />))} />
           <Route path="/admin/settings" element={adminShell(withSuspense(<AdminSettings />))} />
+          <Route path="/admin/discounts" element={adminShell(withSuspense(<AdminDiscounts />))} />
+          <Route path="/admin/inventory" element={adminShell(withSuspense(<AdminInventory />))} />
+          <Route path="/admin/audit-logs" element={adminShell(withSuspense(<AdminAuditLogs />))} />
           <Route path="/admin/documents" element={adminShell(withSuspense(<AdminDocuments />))} />
           <Route path="/admin/documents/new" element={adminShell(withSuspense(<DocumentForm />))} />
           <Route path="/admin/documents/:id/edit" element={adminShell(withSuspense(<DocumentForm />))} />

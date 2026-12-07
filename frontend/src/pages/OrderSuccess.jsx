@@ -62,7 +62,16 @@ export default function OrderSuccess() {
 
         {order && (
           <div className="card mb-6 text-left">
-            <p className="text-sm text-text-light mb-1">Order #{String(order._id || '').slice(-8)}</p>
+            <div className="flex items-start gap-4 mb-4">
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg">
+                #{String(order.orderNumber || order._id || '').slice(-4)}
+              </div>
+              <div>
+                <p className="text-sm text-text-light mb-1">Order Number</p>
+                <p className="font-mono font-bold text-text">{order.orderNumber || order._id}</p>
+              </div>
+            </div>
+            <p className="text-sm text-text-light mb-1">Order ID (internal)</p>
             {order.items?.map((item, i) => (
               <div key={i} className="flex justify-between text-sm py-1">
                 <span className="text-text-light">{item.name} x{item.quantity}</span>

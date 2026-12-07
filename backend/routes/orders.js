@@ -1,8 +1,9 @@
 import { Router } from 'express';
 import Order from '../models/Order.js';
-import Cart from '../models/Cart.js';
-import Product from '../models/Product.js';
 import { optionalAuth } from '../middleware/auth.js';
+import { validate, orderCreateSchema, orderStatusSchema, idParamSchema } from '../utils/validators.js';
+import { asyncHandler, AppError } from '../middleware/errorHandler.js';
+import { createOrderFromCart, cancelOrder, previewDiscount } from '../services/orderService.ts';
 
 const router = Router();
 
@@ -10,86 +11,96 @@ router.use(optionalAuth);
 
 const getSessionId = (req) => req.headers['x-session-id'] || 'anonymous';
 
-router.post('/', async (req, res) => {
-  try {
-    const { shippingAddress } = req.body;
-    const hasUser = Boolean(req.user);
-    const query = hasUser ? { user: req.user._id } : { sessionId: getSessionId(req) };
-    const cart = await Cart.findOne(query).populate('items.product');
-    if (!cart || cart.items.length === 0) {
-      return res.status(400).json({ success: false, message: 'Cart is empty' });
+// ---------- Preview: calculate totals with optional discount ----------
+router.post(
+  '/preview',
+  asyncHandler(async (req, res) => {
+    const { subtotal, discountCode } = req.body;
+    if (!subtotal || isNaN(Number(subtotal))) {
+      throw new AppError(400, 'Subtotal is required', 'SUBTOTAL_REQUIRED');
     }
-
-    const items = [];
-    for (const item of cart.items) {
-      const product = item.product;
-      const variant = product.variants[item.variantIndex];
-      if (!variant || variant.stock < item.quantity) {
-        return res.status(400).json({ success: false, message: `Insufficient stock for ${product.name}` });
-      }
-      items.push({
-        product: product._id,
-        name: product.name,
-        size: item.size,
-        color: item.color,
-        quantity: item.quantity,
-        price: item.price,
-      });
-    }
-
-    const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
-    const shipping = subtotal >= 5000 ? 0 : 350;
-    const total = subtotal + shipping;
-
-    const order = await Order.create({
-      user: hasUser ? req.user._id : null,
-      sessionId: hasUser ? null : getSessionId(req),
-      items,
-      shippingAddress,
-      subtotal,
-      shipping,
-      total,
+    const preview = await previewDiscount({
+      code: discountCode,
+      subtotal: Number(subtotal),
     });
+    res.json({ success: true, data: preview });
+  })
+);
 
-    for (const item of cart.items) {
-      const product = await Product.findById(item.product._id);
-      product.variants[item.variantIndex].stock -= item.quantity;
-      await product.save();
-    }
-
-    cart.items = [];
-    await cart.save();
-
+// ---------- Create order from cart ----------
+router.post(
+  '/',
+  validate(orderCreateSchema),
+  asyncHandler(async (req, res) => {
+    const { shippingAddress, discountCode, notes } = req.validated.body;
+    const order = await createOrderFromCart({
+      user: req.user,
+      sessionId: getSessionId(req),
+      shippingAddress,
+      discountCode,
+      notes,
+    });
     res.status(201).json({ success: true, data: order });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
-});
+  })
+);
 
-router.get('/', async (req, res) => {
-  try {
-    if (req.user) {
-      const orders = await Order.find({ user: req.user._id }).sort('-createdAt');
-      return res.json({ success: true, data: orders });
-    }
-    const orders = await Order.find({ sessionId: getSessionId(req) }).sort('-createdAt');
+// ---------- List orders (auth: own orders; admin: all via /api/admin/orders) ----------
+router.get(
+  '/',
+  asyncHandler(async (req, res) => {
+    const filter = req.user
+      ? { user: req.user._id }
+      : { sessionId: getSessionId(req) };
+    const orders = await Order.find(filter).sort('-createdAt');
     res.json({ success: true, data: orders });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
-});
+  })
+);
 
-router.get('/:id', async (req, res) => {
-  try {
-    const filter = { _id: req.params.id };
+// ---------- Get single order ----------
+router.get(
+  '/:id',
+  validate(idParamSchema),
+  asyncHandler(async (req, res) => {
+    const filter = { _id: req.validated.params.id };
     if (req.user) filter.user = req.user._id;
     else filter.sessionId = getSessionId(req);
+
     const order = await Order.findOne(filter);
-    if (!order) return res.status(404).json({ success: false, message: 'Order not found' });
+    if (!order) throw new AppError(404, 'Order not found', 'ORDER_NOT_FOUND');
     res.json({ success: true, data: order });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
-});
+  })
+);
+
+// ---------- Cancel order ----------
+router.post(
+  '/:id/cancel',
+  validate(idParamSchema),
+  asyncHandler(async (req, res) => {
+    const order = await cancelOrder({
+      orderId: req.validated.params.id,
+      userId: req.user ? req.user._id : null,
+    });
+    res.json({ success: true, data: order });
+  })
+);
+
+// ---------- Apply discount to order (preview only; persisted on create) ----------
+router.post(
+  '/:id/apply-discount',
+  validate(idParamSchema),
+  asyncHandler(async (req, res) => {
+    const { code } = req.body;
+    const order = await Order.findOne({
+      _id: req.validated.params.id,
+      ...(req.user ? { user: req.user._id } : { sessionId: getSessionId(req) }),
+    });
+    if (!order) throw new AppError(404, 'Order not found', 'ORDER_NOT_FOUND');
+    if (order.payment.status === 'completed') {
+      throw new AppError(400, 'Cannot modify a paid order', 'ORDER_PAID');
+    }
+    const preview = await previewDiscount({ code, subtotal: order.subtotal });
+    res.json({ success: true, data: preview });
+  })
+);
 
 export default router;

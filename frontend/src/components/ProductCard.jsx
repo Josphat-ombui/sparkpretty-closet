@@ -20,44 +20,59 @@ export default function ProductCard({ product }) {
     toast.success(`${product.name} added to bag!`);
   };
 
+  const badge = (() => {
+    const v = variant;
+    const discount = v.salePrice ? Math.round(((v.price - v.salePrice) / v.price) * 100) : 0;
+    if (discount >= 20) return { text: `-${discount}%`, style: 'stiletto-badge-sale' };
+    if (v.salePrice) return { text: 'Sale', style: 'stiletto-badge-sale' };
+    if (product.tags?.includes('new')) return { text: 'New', style: 'stiletto-badge-new' };
+    if (product.tags?.includes('bestseller')) return { text: 'Best Seller', style: 'stiletto-badge-sold' };
+    if (v.stock > 0 && v.stock <= 5) return { text: `Only ${v.stock} left`, style: 'stiletto-badge' };
+    return null;
+  })();
+
   return (
-    <Link to={`/product/${product.slug}`} className="group card card-hover p-0 overflow-hidden block">
-      <div className="aspect-[3/4] bg-gradient-to-br from-primary/5 to-primary/10 relative overflow-hidden">
+    <Link to={`/product/${product.slug}`} className="group stiletto-product-card block">
+      <div className="stiletto-product-media">
         <ProductImg
           product={product}
           variant={variant}
           eager
           className="absolute inset-0 w-full h-full"
-          imgClassName="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          imgClassName="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
         />
-        {salePrice && (
-          <span className="absolute top-3 left-3 bg-error text-white text-xs font-bold px-2 py-1 rounded-full z-10">
-            Sale
-          </span>
+        <img
+          src={product.variants?.[1]?.images?.[0] || product.variants?.[0]?.images?.[1] || variant.images?.[1] || ''}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="stiletto-product-image-two"
+          onError={() => {}}
+        />
+        {badge && (
+          <span className={`stiletto-badge ${badge.style} z-20`}>{badge.text}</span>
         )}
         <button
           onClick={handleAdd}
           disabled={!inStock}
-          className="absolute bottom-3 right-3 w-10 h-10 bg-white rounded-full shadow-card flex items-center justify-center
-                     opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0
-                     transition-all duration-300 hover:bg-primary hover:text-white z-10 disabled:opacity-50"
+          className="stiletto-quick-view disabled:opacity-50"
         >
-          <ShoppingBag size={16} />
+          Quick View
         </button>
       </div>
-      <div className="p-4">
+      <div className="stiletto-product-meta">
         {product.category && (
-          <p className="text-xs text-text-muted uppercase tracking-wider mb-1">{product.category.name}</p>
+          <p className="stiletto-product-vendor">{product.category.name}</p>
         )}
-        <h3 className="font-medium text-sm truncate group-hover:text-primary-dark transition-colors">{product.name}</h3>
-        <div className="flex items-center gap-2 mt-2">
-          <span className="font-bold text-text">{formatPrice(salePrice || price)}</span>
-          {salePrice && <span className="text-text-light text-sm line-through">{formatPrice(price)}</span>}
+        <h3 className="stiletto-product-title">{product.name}</h3>
+        <div className="flex justify-center gap-2 mt-2">
+          <span className="stiletto-product-price">{formatPrice(salePrice || price)}</span>
+          {salePrice && <span className="text-text-alpha text-sm line-through">{formatPrice(price)}</span>}
         </div>
         {variant.color && (
-          <div className="flex items-center gap-1 mt-2">
-            <span className="w-3 h-3 rounded-full border border-border" style={{ backgroundColor: variant.colorHex || '#ccc' }} />
-            <span className="text-xs text-text-light">{variant.color}</span>
+          <div className="flex justify-center gap-1 mt-2">
+            <span className="w-3 h-3 rounded-full border border-white" style={{ backgroundColor: variant.colorHex || '#ccc' }} title={variant.color} />
+            <span className="text-xs text-text-alpha">{variant.color}</span>
           </div>
         )}
       </div>

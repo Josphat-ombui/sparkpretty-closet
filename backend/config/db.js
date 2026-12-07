@@ -1,13 +1,16 @@
 import mongoose from 'mongoose';
+import { env } from './env.js';
 
 const connectDB = async (retries = 5) => {
   for (let attempt = 1; attempt <= retries; attempt++) {
     try {
-      const conn = await mongoose.connect(process.env.MONGODB_URI, {
+      const conn = await mongoose.connect(env.MONGODB_URI, {
         serverSelectionTimeoutMS: 15000,
       });
       console.log(`MongoDB connected: ${conn.connection.host}`);
-      mongoose.connection.on('error', (err) => console.error(`MongoDB runtime error: ${err.message}`));
+      mongoose.connection.on('error', (err) =>
+        console.error(`MongoDB runtime error: ${err.message}`)
+      );
       return conn;
     } catch (err) {
       console.error(`MongoDB connection error (attempt ${attempt}/${retries}): ${err.message}`);

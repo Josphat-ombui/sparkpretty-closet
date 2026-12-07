@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import './config/env.js'; // validates required env vars at startup (fail fast)
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -7,6 +7,11 @@ import mongoSanitize from 'express-mongo-sanitize';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import connectDB from './config/db.js';
+import { env } from './config/env.js';
+import { requestId } from './middleware/requestId.js';
+import { errorHandler, AppError, notFound, asyncHandler } from './middleware/errorHandler.ts';
+import { initSentry, sentryRequestHandler, captureException } from './config/sentry.ts';
+
 import authRoutes from './routes/auth.js';
 import productRoutes from './routes/products.js';
 import cartRoutes from './routes/cart.js';
@@ -19,20 +24,33 @@ import blogRoutes from './routes/blog.js';
 import uploadRoutes from './routes/uploads.js';
 import siteRoutes from './routes/site.js';
 import seoRoutes from './routes/seo.js';
+import healthRoutes from './routes/health.js';
+
+// Register all Mongoose models (ensures enterprise models are available)
+import './models/index.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-const PORT = process.env.PORT || 5000;
 
-// Behind reverse proxy / load balancer (Railway)
+// Trust reverse proxy / load balancer (Railway, Vercel edge)
 app.set('trust proxy', 1);
 
-// Security middleware
+// --- Initialize Sentry error tracking ---
+initSentry();
+
+// --- Request ID + structured logging ---
+app.use(requestId);
+
+// --- Sentry request handler (captures request context for errors) ---
+app.use(sentryRequestHandler);
+
+// --- Security middleware ---
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(mongoSanitize());
 
+// --- Rate limiting ---
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 600,
@@ -50,8 +68,8 @@ const authLimiter = rateLimit({
 app.use('/api/auth/login', authLimiter);
 app.use('/api/auth/register', authLimiter);
 
-// Body parsing
-const corsOrigins = (process.env.CORS_ORIGIN || '*').split(',').map((s) => s.trim());
+// --- Body parsing ---
+const corsOrigins = (env.CORS_ORIGIN || '*').split(',').map((s) => s.trim());
 app.use(cors({
   origin: (origin, cb) => {
     if (corsOrigins[0] === '*' || !origin || corsOrigins.includes(origin)) return cb(null, true);
@@ -62,10 +80,13 @@ app.use(cors({
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Static files for uploads
+// --- Static files for uploads ---
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// API routes
+// --- Health check (public, no auth) ---
+app.use('/api/health', healthRoutes);
+
+// --- API routes ---
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/cart', cartRoutes);
@@ -78,31 +99,20 @@ app.use('/api/blog', blogRoutes);
 app.use('/api/uploads', uploadRoutes);
 app.use('/api/site', siteRoutes);
 
-// SEO routes (outside /api prefix)
+// --- SEO routes (outside /api prefix) ---
 app.use('/', seoRoutes);
 
-app.get('/api/health', (_, res) => res.json({ ok: true }));
+// --- 404 for unmatched API routes ---
+app.use('/api', notFound);
 
-// JSON 404 for unmatched API routes (no HTML fallthrough)
-app.use('/api', (req, res) => {
-  res.status(404).json({ success: false, message: 'Not found' });
-});
-
-// Error handling middleware
-app.use((err, req, res, next) => {
-  console.error(err.stack);
-  if (err.name === 'MulterError') {
-    return res.status(400).json({ success: false, message: `Upload error: ${err.message}` });
-  }
-  if (err.status && [400, 401, 403, 404, 409, 429].includes(err.status)) {
-    return res.status(err.status).json({ success: false, message: err.message });
-  }
-  res.status(500).json({ success: false, message: 'Internal server error' });
-});
+// --- Centralized error handler (must be last) ---
+app.use(errorHandler);
 
 const start = async () => {
   await connectDB();
-  const server = app.listen(PORT, () => console.log(`Server running on port ${PORT} (${process.env.NODE_ENV})`));
+  const server = app.listen(env.PORT, () =>
+    console.log(`Server running on port ${env.PORT} (${env.NODE_ENV})`)
+  );
 
   // Graceful shutdown
   const shutdown = (signal) => {

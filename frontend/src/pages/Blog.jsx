@@ -118,32 +118,28 @@ export default function Blog() {
       {/* ============================================
           1. HERO BLOG BANNER
           ============================================ */}
-      <section className="gradient-hero relative overflow-hidden min-h-[50vh] flex items-center" aria-label="Blog hero">
-        <div className="absolute inset-0 opacity-10" aria-hidden="true">
-          <div className="absolute top-10 left-10 w-72 h-72 bg-white rounded-full blur-3xl" />
-          <div className="absolute bottom-10 right-20 w-96 h-96 bg-accent rounded-full blur-3xl" />
-        </div>
+      <section className="stiletto-journal-hero relative overflow-hidden min-h-[50vh] flex items-center" aria-label="Blog hero">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28 relative z-10 w-full">
           <div className="max-w-2xl">
             <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={0}>
-              <span className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm text-white px-4 py-2 rounded-full text-sm font-medium mb-6">
+              <span className="inline-flex items-center gap-2 bg-[#f5f5f5] backdrop-blur-sm text-black px-4 py-2 rounded-full text-sm font-medium mb-6 uppercase tracking-[0.02em]">
                 <BookOpen size={14} /> {get('blog_hero_badge', 'The Spark Journal')}
               </span>
             </motion.div>
             <motion.h1
               initial="hidden" animate="visible" variants={fadeUp} custom={1}
-              className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight"
+              className="stiletto-journal-heading text-black"
             >
               {get('blog_hero_heading', 'Style Stories & Fashion Insights')}
             </motion.h1>
             <motion.p
               initial="hidden" animate="visible" variants={fadeUp} custom={2}
-              className="text-white/80 text-lg md:text-xl mb-8 max-w-lg"
+              className="stiletto-journal-text"
             >
               {get('blog_hero_text', 'Discover trends, styling tips, and stories from the Sparkpretty world. Your fashion journey starts here.')}
             </motion.p>
             <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={3}>
-              <a href="#latest" className="bg-white text-text px-8 py-4 rounded-lg font-semibold hover:bg-white/90 transition-all shadow-button inline-flex items-center gap-2">
+              <a href="#latest" className="stiletto-journal-cta">
                 {get('blog_hero_cta', 'Start Reading')} <ArrowRight size={18} />
               </a>
             </motion.div>
@@ -158,7 +154,7 @@ export default function Blog() {
         <section className="section-padding pb-0" aria-label="Featured article">
           <div className="max-w-7xl mx-auto">
             <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}>
-              <span className="text-primary-dark text-sm font-semibold uppercase tracking-wider">Featured Story</span>
+              <span className="text-black text-sm font-semibold uppercase tracking-wider">Featured Story</span>
             </motion.div>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -167,42 +163,42 @@ export default function Blog() {
               className="mt-4"
             >
               <Link to={`/blog/${featuredPost.slug}`} className="group block">
-                <div className="grid md:grid-cols-2 gap-0 bg-white rounded-card overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300">
-                  <div className="aspect-[4/3] md:aspect-auto bg-gradient-to-br from-primary/5 to-accent/10 relative overflow-hidden">
+                <div className="grid md:grid-cols-2 gap-0 bg-white rounded-card overflow-hidden border border-white shadow-card hover:shadow-card-hover transition-all duration-300">
+                  <div className="aspect-[4/3] md:aspect-auto bg-[#f5f5f5] relative overflow-hidden">
                     {featuredPost.coverImage ? (
                       <img src={featuredPost.coverImage} alt={featuredPost.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
                     ) : (
-                      <div className="absolute inset-0 flex items-center justify-center text-primary/20">
+                      <div className="absolute inset-0 flex items-center justify-center text-text-alpha">
                         <Sparkles size={48} />
                       </div>
                     )}
                     <div className="absolute top-4 left-4">
-                      <span className="bg-secondary text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1">
+                      <span className="bg-black text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1">
                         <TrendingUp size={12} /> Featured
                       </span>
                     </div>
                   </div>
                   <div className="p-8 md:p-12 flex flex-col justify-center">
-                    <div className="flex items-center gap-3 text-sm text-text-muted mb-4">
+                    <div className="flex items-center gap-3 text-sm text-text-alpha mb-4">
                       <span className="flex items-center gap-1"><Calendar size={14} /> {new Date(featuredPost.createdAt).toLocaleDateString('en-KE', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
                       <span className="flex items-center gap-1"><Clock size={14} /> {READING_TIME(featuredPost.content)} min read</span>
                     </div>
-                    <h2 className="font-heading text-2xl md:text-3xl font-bold mb-4 group-hover:text-primary-dark transition-colors leading-tight">{featuredPost.title}</h2>
-                    <p className="text-text-light leading-relaxed mb-6">{featuredPost.excerpt}</p>
+                    <h2 className="stiletto-heading text-2xl md:text-3xl font-normal leading-tight group-hover:text-black transition-colors">{featuredPost.title}</h2>
+                    <p className="stiletto-post-excerpt">{featuredPost.excerpt}</p>
                     {featuredPost.tags?.length > 0 && (
                       <div className="flex flex-wrap gap-2 mb-6">
                         {featuredPost.tags.map((tag) => (
-                          <span key={tag} className="text-xs bg-primary/5 text-primary-dark px-3 py-1 rounded-full">{tag}</span>
+                          <span key={tag} className="text-xs bg-[#f5f5f5] text-black px-3 py-1 rounded-full">{tag}</span>
                         ))}
                       </div>
                     )}
-                    <span className="inline-flex items-center gap-2 text-primary-dark font-semibold group-hover:gap-3 transition-all">
+                    <span className="inline-flex items-center gap-2 text-black font-semibold group-hover:gap-3 transition-all">
                       Read Full Article <ArrowRight size={16} />
                     </span>
-                    <div className="flex items-center gap-3 mt-6 pt-4 border-t border-border">
-                      <span className="text-sm text-text-light">Share:</span>
-                      <button onClick={(e) => { e.preventDefault(); shareOnTwitter(featuredPost); }} className="text-text-muted hover:text-primary-dark transition-colors" aria-label="Share on Twitter"><Twitter size={16} /></button>
-                      <button onClick={(e) => { e.preventDefault(); shareOnFacebook(featuredPost); }} className="text-text-muted hover:text-primary-dark transition-colors" aria-label="Share on Facebook"><Facebook size={16} /></button>
+                    <div className="flex items-center gap-3 mt-6 pt-4 border-t border-white">
+                      <span className="text-sm text-text-alpha">Share:</span>
+                      <button onClick={(e) => { e.preventDefault(); shareOnTwitter(featuredPost); }} className="text-text-alpha hover:text-black transition-colors" aria-label="Share on Twitter"><Twitter size={16} /></button>
+                      <button onClick={(e) => { e.preventDefault(); shareOnFacebook(featuredPost); }} className="text-text-alpha hover:text-black transition-colors" aria-label="Share on Facebook"><Facebook size={16} /></button>
                     </div>
                   </div>
                 </div>
@@ -219,17 +215,13 @@ export default function Blog() {
         <div className="max-w-7xl mx-auto">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="mb-10">
             <span className="text-primary-dark text-sm font-semibold uppercase tracking-wider">Browse Topics</span>
-            <h2 id="categories-heading" className="font-heading text-3xl md:text-4xl font-bold mt-2 mb-6">Categories</h2>
+            <h2 id="categories-heading" className="stiletto-heading text-3xl md:text-4xl font-normal mt-2 mb-6 text-black">Categories</h2>
             <div className="flex flex-wrap gap-3">
               {blogCategories.map((cat) => (
                 <button
                   key={cat.slug}
                   onClick={() => { setSelectedTag(cat.slug); setActiveCategory(cat.slug); setPage(1); }}
-                  className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-all ${
-                    activeCategory === cat.slug
-                      ? 'bg-secondary text-white shadow-button'
-                      : 'bg-white border border-border text-text-light hover:border-primary hover:text-primary-dark'
-                  }`}
+                  className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-all ${activeCategory === cat.slug ? 'bg-black text-white shadow-button' : 'bg-white border border-white text-text-alpha hover:border-black/30 hover:text-black'}`}
                 >
                   <span>{cat.icon}</span> {cat.name}
                 </button>
@@ -238,11 +230,7 @@ export default function Blog() {
                 <button
                   key={tag}
                   onClick={() => { setSelectedTag(tag); setActiveCategory(tag); setPage(1); }}
-                  className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-all ${
-                    activeCategory === tag
-                      ? 'bg-secondary text-white shadow-button'
-                      : 'bg-white border border-border text-text-light hover:border-primary hover:text-primary-dark'
-                  }`}
+                  className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-all ${activeCategory === tag ? 'bg-black text-white shadow-button' : 'bg-white border border-white text-text-alpha hover:border-black/30 hover:text-black'}`}
                 >
                   <Tag size={12} /> {tag}
                 </button>
@@ -254,8 +242,8 @@ export default function Blog() {
           {loading ? (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
               {[...Array(6)].map((_, i) => (
-                <div key={i} className="card p-0 overflow-hidden">
-                  <div className="aspect-video skeleton" />
+                <div key={i} className="stiletto-post-card p-0 overflow-hidden">
+                  <div className="aspect-video stiletto-bg-meta skeleton" />
                   <div className="p-6 space-y-3">
                     <div className="skeleton h-4 w-24" />
                     <div className="skeleton h-6 w-full" />
@@ -267,9 +255,9 @@ export default function Blog() {
             </div>
           ) : displayPosts.length === 0 ? (
             <div className="text-center py-20">
-              <BookOpen size={48} className="text-primary/20 mx-auto mb-4" />
-              <p className="text-text-light text-lg mb-4">No posts in this category yet.</p>
-              <button onClick={() => { setSelectedTag(''); setActiveCategory(''); }} className="btn-primary">View All Posts</button>
+              <BookOpen size={48} className="text-black/10 mx-auto mb-4" />
+              <p className="text-text-alpha text-lg mb-4">No posts in this category yet.</p>
+              <button onClick={() => { setSelectedTag(''); setActiveCategory(''); }} className="stiletto-btn">View All Posts</button>
             </div>
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -281,42 +269,42 @@ export default function Blog() {
                   viewport={{ once: true }}
                   variants={fadeUp}
                   custom={i}
-                  className="card card-hover p-0 overflow-hidden group"
+                  className="stiletto-post-card"
                 >
                   <Link to={`/blog/${post.slug}`} className="block">
-                    <div className="aspect-video bg-gradient-to-br from-primary/5 to-accent/10 relative overflow-hidden">
+                    <div className="aspect-video stiletto-post-media">
                       {post.coverImage ? (
                         <img src={post.coverImage} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                       ) : (
-                        <div className="absolute inset-0 flex items-center justify-center text-primary/20">
+                        <div className="absolute inset-0 flex items-center justify-center text-text-alpha">
                           <BookOpen size={32} />
                         </div>
                       )}
                     </div>
                   </Link>
-                  <div className="p-6">
-                    <div className="flex items-center gap-3 text-xs text-text-muted mb-3">
+                  <div className="stiletto-post-meta">
+                    <div className="flex items-center gap-3 text-xs text-text-alpha mb-3">
                       <span className="flex items-center gap-1"><Calendar size={12} /> {new Date(post.createdAt).toLocaleDateString('en-KE', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                       <span className="flex items-center gap-1"><Clock size={12} /> {READING_TIME(post.content)} min read</span>
                     </div>
                     <Link to={`/blog/${post.slug}`}>
-                      <h3 className="font-heading text-lg font-bold mb-2 group-hover:text-primary-dark transition-colors leading-tight">{post.title}</h3>
+                      <h3 className="stiletto-post-title">{post.title}</h3>
                     </Link>
-                    <p className="text-text-light text-sm line-clamp-3 mb-4 leading-relaxed">{post.excerpt}</p>
+                    <p className="stiletto-post-excerpt">{post.excerpt}</p>
                     {post.tags?.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 mb-4">
                         {post.tags.slice(0, 3).map((tag) => (
-                          <span key={tag} className="text-xs bg-primary/5 text-primary-dark px-2 py-0.5 rounded-full">{tag}</span>
+                          <span key={tag} className="text-xs bg-[#f5f5f5] text-black px-2 py-0.5 rounded-full">{tag}</span>
                         ))}
                       </div>
                     )}
-                    <div className="flex items-center justify-between pt-3 border-t border-border">
-                      <Link to={`/blog/${post.slug}`} className="inline-flex items-center gap-1 text-primary-dark text-sm font-semibold hover:gap-2 transition-all">
+                    <div className="flex items-center justify-between pt-3 border-t border-white">
+                      <Link to={`/blog/${post.slug}`} className="stiletto-post-read-more">
                         Read More <ArrowRight size={14} />
                       </Link>
                       <div className="flex items-center gap-2">
-                        <button onClick={(e) => { e.preventDefault(); shareOnTwitter(post); }} className="text-text-muted hover:text-primary-dark transition-colors" aria-label="Share on Twitter"><Twitter size={14} /></button>
-                        <button onClick={(e) => { e.preventDefault(); shareOnFacebook(post); }} className="text-text-muted hover:text-primary-dark transition-colors" aria-label="Share on Facebook"><Facebook size={14} /></button>
+                        <button onClick={(e) => { e.preventDefault(); shareOnTwitter(post); }} className="text-text-alpha hover:text-black transition-colors" aria-label="Share on Twitter"><Twitter size={14} /></button>
+                        <button onClick={(e) => { e.preventDefault(); shareOnFacebook(post); }} className="text-text-alpha hover:text-black transition-colors" aria-label="Share on Facebook"><Facebook size={14} /></button>
                       </div>
                     </div>
                   </div>
@@ -331,7 +319,7 @@ export default function Blog() {
               <button
                 onClick={() => setPage(Math.max(1, page - 1))}
                 disabled={page <= 1}
-                className="w-10 h-10 rounded-lg border border-border text-sm font-medium hover:border-primary hover:text-primary-dark transition-all disabled:opacity-30 flex items-center justify-center"
+                className="w-10 h-10 rounded-lg border border-white text-xs font-medium transition-all disabled:opacity-30 flex items-center justify-center hover:border-black/30 hover:text-black"
               >
                 <ChevronLeft size={16} />
               </button>
@@ -339,9 +327,7 @@ export default function Blog() {
                 <button
                   key={i}
                   onClick={() => setPage(i + 1)}
-                  className={`w-10 h-10 rounded-lg text-sm font-medium transition-all ${
-                    page === i + 1 ? 'bg-secondary text-white' : 'bg-white border border-border hover:border-primary hover:text-primary-dark'
-                  }`}
+                  className={`w-10 h-10 rounded-lg text-xs font-medium transition-all ${page === i + 1 ? 'bg-black text-white border-black' : 'bg-white border border-white text-text-alpha hover:border-black/30 hover:text-black'}`}
                 >
                   {i + 1}
                 </button>
@@ -349,7 +335,7 @@ export default function Blog() {
               <button
                 onClick={() => setPage(Math.min(pages, page + 1))}
                 disabled={page >= pages}
-                className="w-10 h-10 rounded-lg border border-border text-sm font-medium hover:border-primary hover:text-primary-dark transition-all disabled:opacity-30 flex items-center justify-center"
+                className="w-10 h-10 rounded-lg border border-white text-xs font-medium transition-all disabled:opacity-30 flex items-center justify-center hover:border-black/30 hover:text-black"
               >
                 <ChevronRight size={16} />
               </button>
@@ -364,9 +350,9 @@ export default function Blog() {
       <section className="bg-white section-padding" aria-labelledby="styleguides-heading">
         <div className="max-w-7xl mx-auto">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-12">
-            <span className="text-primary-dark text-sm font-semibold uppercase tracking-wider">{get('blog_styleguides_eyebrow', 'Get Inspired')}</span>
-            <h2 id="styleguides-heading" className="font-heading text-3xl md:text-4xl font-bold mt-2 mb-4">{get('blog_styleguides_heading', 'Style Guides')}</h2>
-            <p className="text-text-light text-lg max-w-xl mx-auto">{get('blog_styleguides_desc', 'Learn how to mix, match, and style your favorite pieces')}</p>
+            <span className="text-black text-sm font-semibold uppercase tracking-wider">{get('blog_styleguides_eyebrow', 'Get Inspired')}</span>
+            <h2 id="styleguides-heading" className="stiletto-heading text-3xl md:text-4xl font-normal mt-2 mb-4 text-black">{get('blog_styleguides_heading', 'Style Guides')}</h2>
+            <p className="stiletto-post-excerpt text-lg max-w-xl mx-auto">{get('blog_styleguides_desc', 'Learn how to mix, match, and style your favorite pieces')}</p>
           </motion.div>
           <div className="grid md:grid-cols-3 gap-6">
             {styleGuides.map((guide, i) => (
@@ -376,19 +362,19 @@ export default function Blog() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
-                className="card hover:shadow-card-hover transition-all duration-300 overflow-hidden group"
+                className="stiletto-related-post"
               >
-                <div className={`aspect-video bg-gradient-to-br ${guide.gradient} flex items-center justify-center`}>
+                <div className={`aspect-video stiletto-bg-meta flex items-center justify-center group`}>
                   <span className="text-4xl group-hover:scale-110 transition-transform duration-300">{guide.icon}</span>
                 </div>
                 <div className="p-6">
-                  <div className="flex items-center gap-2 text-xs text-text-muted mb-3">
-                    <span className="bg-primary/10 text-primary-dark px-2 py-0.5 rounded-full font-medium">Style Guide</span>
+                  <div className="flex items-center gap-2 text-xs text-text-alpha mb-3">
+                    <span className="bg-[#f5f5f5] text-black px-2 py-0.5 rounded-full font-medium">Style Guide</span>
                     <span className="flex items-center gap-1"><Clock size={12} /> {guide.readTime}</span>
                   </div>
-                  <h3 className="font-heading text-lg font-bold mb-2 group-hover:text-primary-dark transition-colors">{guide.title}</h3>
-                  <p className="text-text-light text-sm leading-relaxed mb-4">{guide.excerpt}</p>
-                  <Link to="/blog" className="inline-flex items-center gap-1 text-primary-dark text-sm font-semibold hover:gap-2 transition-all">
+                  <h3 className="stiletto-post-title group-hover:text-black transition-colors">{guide.title}</h3>
+                  <p className="stiletto-post-excerpt">{guide.excerpt}</p>
+                  <Link to="/blog" className="stiletto-post-read-more">
                     Read Guide <ArrowRight size={14} />
                   </Link>
                 </div>
@@ -404,9 +390,9 @@ export default function Blog() {
       <section className="section-padding" aria-labelledby="bts-heading">
         <div className="max-w-7xl mx-auto">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-12">
-            <span className="text-primary-dark text-sm font-semibold uppercase tracking-wider">{get('blog_bts_eyebrow', 'Our Process')}</span>
-            <h2 id="bts-heading" className="font-heading text-3xl md:text-4xl font-bold mt-2 mb-4">{get('blog_bts_heading', 'Behind the Scenes')}</h2>
-            <p className="text-text-light text-lg max-w-xl mx-auto">{get('blog_bts_desc', `Discover the people and process behind every ${siteName} piece`)}</p>
+            <span className="text-black text-sm font-semibold uppercase tracking-wider">{get('blog_bts_eyebrow', 'Our Process')}</span>
+            <h2 id="bts-heading" className="stiletto-heading text-3xl md:text-4xl font-normal mt-2 mb-4 text-black">{get('blog_bts_heading', 'Behind the Scenes')}</h2>
+            <p className="stiletto-post-excerpt text-lg max-w-xl mx-auto">{get('blog_bts_desc', `Discover the people and process behind every ${siteName} piece`)}</p>
           </motion.div>
           <div className="grid md:grid-cols-3 gap-6">
             {btsItems.map((item, i) => (
@@ -416,16 +402,16 @@ export default function Blog() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
-                className="card hover:shadow-card-hover transition-all duration-300 overflow-hidden group"
+                className="stiletto-related-post"
               >
-                <div className={`aspect-video bg-gradient-to-br ${item.gradient} flex items-center justify-center`}>
+                <div className={`aspect-video stiletto-bg-meta flex items-center justify-center group`}>
                   <span className="text-4xl group-hover:scale-110 transition-transform duration-300">{item.icon}</span>
                 </div>
                 <div className="p-6">
-                  <span className="bg-accent/10 text-accent text-xs font-medium px-2 py-0.5 rounded-full">Behind the Scenes</span>
-                  <h3 className="font-heading text-lg font-bold mt-3 mb-2 group-hover:text-primary-dark transition-colors">{item.title}</h3>
-                  <p className="text-text-light text-sm leading-relaxed mb-4">{item.desc}</p>
-                  <Link to="/blog" className="inline-flex items-center gap-1 text-primary-dark text-sm font-semibold hover:gap-2 transition-all">
+                  <span className="bg-[#f5f5f5] text-black text-xs font-medium px-2 py-0.5 rounded-full">Behind the Scenes</span>
+                  <h3 className="stiletto-post-title group-hover:text-black transition-colors mt-3 mb-2">{item.title}</h3>
+                  <p className="stiletto-post-excerpt">{item.desc}</p>
+                  <Link to="/blog" className="stiletto-post-read-more">
                     Read Story <ArrowRight size={14} />
                   </Link>
                 </div>
@@ -441,9 +427,9 @@ export default function Blog() {
       <section className="bg-white section-padding" aria-labelledby="spotlights-heading">
         <div className="max-w-7xl mx-auto">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center mb-12">
-            <span className="text-primary-dark text-sm font-semibold uppercase tracking-wider">{get('blog_community_eyebrow', 'Community')}</span>
-            <h2 id="spotlights-heading" className="font-heading text-3xl md:text-4xl font-bold mt-2 mb-4">{get('blog_community_heading', 'Customer Spotlights')}</h2>
-            <p className="text-text-light text-lg">{get('blog_spotlights_desc', `Real women, real style — see how our community wears ${siteName}`)}</p>
+            <span className="text-black text-sm font-semibold uppercase tracking-wider">{get('blog_community_eyebrow', 'Community')}</span>
+            <h2 id="spotlights-heading" className="stiletto-heading text-3xl md:text-4xl font-normal mt-2 mb-4 text-black">{get('blog_community_heading', 'Customer Spotlights')}</h2>
+            <p className="stiletto-post-excerpt text-lg">{get('blog_spotlights_desc', `Real women, real style — see how our community wears ${siteName}`)}</p>
           </motion.div>
           <div className="grid md:grid-cols-3 gap-6">
             {customerSpotlights.map((customer, i) => (
@@ -453,26 +439,26 @@ export default function Blog() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
-                className="card hover:shadow-card-hover transition-all duration-300"
+                className="stiletto-related-post"
               >
                 <div className="flex items-center gap-1 mb-3">
-                  {[...Array(5)].map((_, j) => <Star key={j} size={12} className="text-yellow-400 fill-yellow-400" />)}
+                  {[...Array(5)].map((_, j) => <Star key={j} size={12} className="text-[#c51c26] fill-[#c51c26]" />)}
                 </div>
-                <p className="text-text-light text-sm leading-relaxed mb-4 italic">"{customer.text}"</p>
-                <div className="flex items-center gap-3 pt-4 border-t border-border">
-                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary-dark font-bold text-sm">
+                <p className="text-text-alpha text-sm leading-relaxed mb-4 italic">"{customer.text}"</p>
+                <div className="flex items-center gap-3 pt-4 border-t border-white">
+                  <div className="w-10 h-10 rounded-full bg-[#f5f5f5] flex items-center justify-center text-black font-bold text-sm">
                     {customer.avatar}
                   </div>
                   <div>
-                    <p className="font-medium text-sm">{customer.name}</p>
-                    <p className="text-text-light text-xs">{customer.location} · Wearing: {customer.product}</p>
+                    <p className="font-medium text-sm text-black">{customer.name}</p>
+                    <p className="text-text-alpha text-xs">{customer.location} · Wearing: {customer.product}</p>
                   </div>
                 </div>
               </motion.div>
             ))}
           </div>
           <div className="text-center mt-8">
-            <p className="text-text-light text-sm mb-3">Want to be featured? Tag us on social media with {get('blog_hashtag', '#SparkprettyStyle')}</p>
+            <p className="text-text-alpha text-sm mb-3">Want to be featured? Tag us on social media with {get('blog_hashtag', '#SparkprettyStyle')}</p>
           </div>
         </div>
       </section>
@@ -480,14 +466,14 @@ export default function Blog() {
       {/* ============================================
           7. NEWSLETTER SIGNUP
           ============================================ */}
-      <section className="gradient-hero section-padding" aria-labelledby="blog-newsletter-heading">
+      <section className="stiletto-journal-hero section-padding" aria-labelledby="blog-newsletter-heading">
         <div className="max-w-3xl mx-auto text-center">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}>
-            <Send size={36} className="text-white/60 mx-auto mb-6" />
-            <h2 id="blog-newsletter-heading" className="font-heading text-3xl md:text-4xl font-bold text-white mb-4">
+            <Send size={36} className="text-black/60 mx-auto mb-6" />
+            <h2 id="blog-newsletter-heading" className="stiletto-heading text-3xl md:text-4xl font-normal text-black mb-4">
               {get('blog_newsletter_heading', 'Never Miss a Style Story')}
             </h2>
-            <p className="text-white/80 text-lg mb-8">
+            <p className="stiletto-post-excerpt text-lg mb-8">
               {get('blog_newsletter_text', 'Subscribe for exclusive fashion tips, early access to new collections, and a 10% welcome discount.')}
             </p>
             <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
@@ -498,14 +484,14 @@ export default function Blog() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Your email address"
-                className="flex-1 px-6 py-4 rounded-lg bg-white/20 text-white placeholder-white/50 border border-white/30 focus:outline-none focus:ring-2 focus:ring-white/50 text-lg"
+                className="flex-1 px-6 py-4 rounded-lg bg-[#f5f5f5] text-black placeholder-text-alpha border border-white focus:outline-none focus:ring-2 focus:ring-black text-lg"
                 required
               />
-              <button type="submit" className="bg-white text-text px-8 py-4 rounded-lg font-bold hover:bg-white/90 transition-all shadow-button text-lg flex items-center justify-center gap-2">
+              <button type="submit" className="stiletto-btn text-lg flex items-center justify-center gap-2">
                 Subscribe <ArrowRight size={18} />
               </button>
             </form>
-            <p className="text-white/50 text-sm mt-4">{get('blog_newsletter_footer', 'Get 10% off your first order. Unsubscribe anytime.')}</p>
+            <p className="text-text-alpha text-sm mt-4">{get('blog_newsletter_footer', 'Get 10% off your first order. Unsubscribe anytime.')}</p>
           </motion.div>
         </div>
       </section>
